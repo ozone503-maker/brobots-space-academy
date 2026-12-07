@@ -13,6 +13,7 @@ import numpy as np, cv2
 from PIL import Image
 sys.path.insert(0, os.path.dirname(__file__))
 from harden_part_alpha import harden
+from cut_muse_frames import key as green_key
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 REF_H, REF_FEZ, ART_H, K = 1474.0, 91.7, 1209.0, 0.62
@@ -63,10 +64,12 @@ def cut(a, floor=False):
     return out
 
 meta = {}
-for name in ['stance', 'walk', 'walk2', 'jab', 'hook', 'upper', 'chamber', 'kick', 'rchamber', 'rkick', 'block', 'dodge', 'hit', 'midfall', 'down', 'getup']:
-    a = np.array(Image.open(os.path.join(SRC, name + '.jpg')).convert('RGB'))
+for name in ['stance', 'walk', 'walk2', 'jab', 'hook', 'upper', 'chamber', 'kick', 'rchamber', 'rkick', 'block', 'dodge', 'hit', 'midfall', 'down', 'getup',
+             'jab_r', 'hook_r', 'upper_r', 'kick_r']:
+    png = os.path.join(SRC, name + '.png')  # Muse frames (Dec 2026) are PNG on #00FF00; the first 16 are JPG on white
+    a = np.array(Image.open(png if os.path.exists(png) else os.path.join(SRC, name + '.jpg')).convert('RGB'))
     st, cen = fez(a)
-    rgba = cut(a, floor=name in ('midfall', 'getup', 'down'))
+    rgba = green_key(a) if os.path.exists(png) else cut(a, floor=name in ('midfall', 'getup', 'down'))
     al = rgba[..., 3]
     ys, xs = np.nonzero(al > 128)
     if name == 'down':

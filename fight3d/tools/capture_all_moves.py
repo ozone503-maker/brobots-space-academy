@@ -12,14 +12,14 @@ JS = {'@block': "(()=>{const f=FIGHT.F[1]; window.__force('idle'); window.__blk=
       '@dodge1': "(()=>{const f=FIGHT.F[1]; window.__force('idle'); window.__blk=0; f.blocking=false; f.state='dodge'; f.st=0; f.dodgeDir=1;})()",
       '@dodge-1': "(()=>{const f=FIGHT.F[1]; window.__force('idle'); f.state='dodge'; f.st=0; f.dodgeDir=-1;})()",
       '@hit': "(()=>{const f=FIGHT.F[1]; window.__force('idle'); f.state='hit'; f.st=0; f.hs=26;})()"}
-srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8771', '--bind', '127.0.0.1'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', os.environ.get('PORT', '8771'), '--bind', '127.0.0.1'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(0.8)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(channel='chrome', headless=True, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         pg = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2)
         pg.on('pageerror', lambda e: print('pageerror:', e))
-        pg.goto('http://127.0.0.1:8771/fight3d.html?auto&cap&speed=1&script=1' + q)
+        pg.goto('http://127.0.0.1:' + os.environ.get('PORT', '8771') + '/fight3d.html?auto&cap&speed=1&script=1' + q)
         pg.wait_for_function('window.__rigReady === true && typeof window.capStep === "function" && typeof window.__force === "function"', timeout=60000)
         pg.wait_for_timeout(1200)
         pg.evaluate('(()=>{for(let i=0;i<180;i++) window.capStep(1000/60)})()')

@@ -1,7 +1,7 @@
 {
  "fighter": "jeff",
  "mode": "frames",
- "about": "Jeff drawn pose frames: 16 full-body photos, one per pose, instead of bent parts. Stored at 0.62 of art px; anchor = ground under the fez. Clips map to [frame, start sec, opts]; opts: flip, rot (deg about the feet), dx, dy (art px). Every clip has its own frames; _R clips mirror _L.",
+ "about": "Jeff drawn pose frames: 20 full-body photos, one per pose. First 16 generated Nov 13 (white bg), upper, dodge and the four right-side frames (jab_r, hook_r, upper_r, kick_r) from Muse (green bg). Scaled by the fez to 6 ft at the skull; anchor = ground under the fez. Clips map to [frame, start sec, opts]; opts: flip, rot, dx, dy.",
  "artSize": [
   534,
   1265
@@ -47,10 +47,10 @@
   },
   "upper": {
    "src": "upper.webp",
-   "w": 271,
-   "h": 828,
-   "ax": 123.2,
-   "ay": 824.4
+   "w": 270,
+   "h": 710,
+   "ax": 125.7,
+   "ay": 707.1
   },
   "chamber": {
    "src": "chamber.webp",
@@ -89,10 +89,10 @@
   },
   "dodge": {
    "src": "dodge.webp",
-   "w": 319,
-   "h": 766,
-   "ax": 153.9,
-   "ay": 762.8
+   "w": 360,
+   "h": 602,
+   "ax": 65.0,
+   "ay": 599.7
   },
   "hit": {
    "src": "hit.webp",
@@ -121,6 +121,34 @@
    "h": 458,
    "ax": 135.8,
    "ay": 456.0
+  },
+  "jab_r": {
+   "src": "jab_r.webp",
+   "w": 303,
+   "h": 711,
+   "ax": 178.9,
+   "ay": 708.7
+  },
+  "hook_r": {
+   "src": "hook_r.webp",
+   "w": 304,
+   "h": 673,
+   "ax": 178.5,
+   "ay": 670.8
+  },
+  "upper_r": {
+   "src": "upper_r.webp",
+   "w": 285,
+   "h": 705,
+   "ax": 150.9,
+   "ay": 702.5
+  },
+  "kick_r": {
+   "src": "kick_r.webp",
+   "w": 310,
+   "h": 791,
+   "ax": 158.2,
+   "ay": 788.0
   }
  },
  "clips": {
@@ -148,6 +176,18 @@
     0.675
    ]
   ],
+  "block": [
+   [
+    "block",
+    0
+   ]
+  ],
+  "hit": [
+   [
+    "hit",
+    0
+   ]
+  ],
   "jab_L": [
    [
     "stance",
@@ -159,74 +199,17 @@
    ],
    [
     "stance",
-    0.45
-   ]
-  ],
-  "jab_R": [
-   [
-    "stance",
-    0
-   ],
-   [
-    "jab",
-    0.07,
-    {
-     "flip": true
-    }
-   ],
-   [
-    "stance",
-    0.45
+    0.42
    ]
   ],
   "hook_L": [
    [
     "stance",
-    0,
-    {
-     "rot": 4,
-     "dx": -12
-    }
+    0
    ],
    [
     "hook",
-    0.16
-   ],
-   [
-    "hook",
-    0.4,
-    {
-     "rot": -3
-    }
-   ],
-   [
-    "stance",
-    0.6
-   ]
-  ],
-  "hook_R": [
-   [
-    "stance",
-    0,
-    {
-     "rot": -4,
-     "dx": 12
-    }
-   ],
-   [
-    "hook",
-    0.16,
-    {
-     "flip": true
-    }
-   ],
-   [
-    "hook",
-    0.4,
-    {
-     "rot": 3,
-     "flip": true
-    }
+    0.14
    ],
    [
     "stance",
@@ -235,55 +218,58 @@
   ],
   "upper_L": [
    [
-    "dodge",
-    0,
-    {
-     "dy": 18
-    }
+    "stance",
+    0
    ],
    [
     "upper",
-    0.2
-   ],
-   [
-    "upper",
-    0.48,
-    {
-     "dy": 10
-    }
+    0.16
    ],
    [
     "stance",
-    0.68
+    0.66
+   ]
+  ],
+  "jab_R": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "jab_r",
+    0.07
+   ],
+   [
+    "stance",
+    0.42
+   ]
+  ],
+  "hook_R": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "hook_r",
+    0.14
+   ],
+   [
+    "stance",
+    0.6
    ]
   ],
   "upper_R": [
    [
-    "dodge",
-    0,
-    {
-     "dy": 18,
-     "flip": true
-    }
+    "stance",
+    0
    ],
    [
-    "upper",
-    0.2,
-    {
-     "flip": true
-    }
-   ],
-   [
-    "upper",
-    0.48,
-    {
-     "dy": 10,
-     "flip": true
-    }
+    "upper_r",
+    0.16
    ],
    [
     "stance",
-    0.68
+    0.66
    ]
   ],
   "kick_front_L": [
@@ -299,11 +285,8 @@
     }
    ],
    [
-    "kick",
-    0.2,
-    {
-     "flip": true
-    }
+    "kick_r",
+    0.2
    ],
    [
     "chamber",
@@ -339,6 +322,28 @@
     0.68
    ]
   ],
+  "kick_round_R": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "rchamber",
+    0.08
+   ],
+   [
+    "rkick",
+    0.22
+   ],
+   [
+    "rchamber",
+    0.55
+   ],
+   [
+    "stance",
+    0.75
+   ]
+  ],
   "kick_round_L": [
    [
     "stance",
@@ -355,7 +360,6 @@
     "rkick",
     0.22,
     {
-     "dx": -90,
      "flip": true
     }
    ],
@@ -371,61 +375,10 @@
     0.75
    ]
   ],
-  "kick_round_R": [
-   [
-    "stance",
-    0
-   ],
-   [
-    "rchamber",
-    0.08
-   ],
-   [
-    "rkick",
-    0.22,
-    {
-     "dx": 90
-    }
-   ],
-   [
-    "rchamber",
-    0.55
-   ],
-   [
-    "stance",
-    0.75
-   ]
-  ],
-  "block": [
-   [
-    "block",
-    0
-   ]
-  ],
   "dodge_L": [
    [
     "dodge",
-    0,
-    {
-     "rot": -7,
-     "dx": -40
-    }
-   ],
-   [
-    "dodge",
-    0.12,
-    {
-     "rot": -14,
-     "dx": -80
-    }
-   ],
-   [
-    "dodge",
-    0.6,
-    {
-     "rot": -7,
-     "dx": -40
-    }
+    0
    ],
    [
     "stance",
@@ -437,26 +390,6 @@
     "dodge",
     0,
     {
-     "rot": 7,
-     "dx": 40,
-     "flip": true
-    }
-   ],
-   [
-    "dodge",
-    0.12,
-    {
-     "rot": 14,
-     "dx": 80,
-     "flip": true
-    }
-   ],
-   [
-    "dodge",
-    0.6,
-    {
-     "rot": 7,
-     "dx": 40,
      "flip": true
     }
    ],
@@ -465,36 +398,18 @@
     0.8
    ]
   ],
-  "hit": [
-   [
-    "hit",
-    0
-   ]
-  ],
   "fall": [
    [
     "hit",
     0
    ],
    [
-    "hit",
-    0.14,
-    {
-     "rot": -12,
-     "dx": 40
-    }
-   ],
-   [
     "midfall",
-    0.26,
-    {
-     "flip": true,
-     "dx": 60
-    }
+    0.22
    ],
    [
     "down",
-    0.5
+    0.46
    ]
   ],
   "getup": [
@@ -504,23 +419,19 @@
    ],
    [
     "midfall",
-    0.25,
-    {
-     "flip": true,
-     "dx": 60
-    }
+    0.22
    ],
    [
     "getup",
-    0.45
+    0.4
    ],
    [
     "block",
-    0.7
+    0.66
    ],
    [
     "stance",
-    0.88
+    0.86
    ]
   ]
  }
