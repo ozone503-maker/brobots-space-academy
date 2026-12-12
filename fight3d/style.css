@@ -33,7 +33,6 @@ html,body{margin:0;height:100%;background:#1a0826;overflow:hidden;touch-action:n
 .tile{flex:0 0 72px;height:96px;padding:0;border:2px solid #fff6;border-radius:10px;background:radial-gradient(circle at 50% 28%,#6a2f8f,#1a0826 75%);overflow:hidden;position:relative;color:#fff;scroll-snap-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tile img{position:absolute;left:50%;top:5px;height:250px;transform:translateX(-50%);pointer-events:none;-webkit-user-drag:none}
 .tile span{position:absolute;left:0;right:0;bottom:0;padding:12px 2px 4px;font-size:9px;font-weight:900;letter-spacing:.5px;line-height:1.1;background:linear-gradient(transparent,#000e 60%);pointer-events:none}
-.tile i{position:absolute;top:3px;right:3px;padding:1px 3px;border-radius:3px;background:#000a;font-style:normal;font-size:7px;font-weight:900;letter-spacing:.3px;pointer-events:none}
 .tile.on{border-color:#ffd400;box-shadow:0 0 0 2px #ff6a00,0 0 14px #ff6a00}
 .tile:active{transform:scale(.95)}
 .alt{display:block;margin:14px auto 0;padding:10px 22px;font-size:15px;font-weight:900;border-radius:30px;border:2px solid #fff;background:#0006;color:#fff}

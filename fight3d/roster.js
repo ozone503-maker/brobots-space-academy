@@ -6,7 +6,7 @@ const RIG = 'fighter-art/rig/';
 const DEFAULT = 'gavin';
 // existing ?cpu= ids that point at a specific folder (old cut-outs, Gavin's drawn frames)
 const DIR = { gavin: 'gavin', jeff: 'jeff_frames', jeffrig: 'jeff', ozone: 'ozone_frames', ozonerig: 'ozone', ryan: 'ryan_frames', ryanrig: 'ryan', gavin2: 'gavin_frames', rich: 'rich_frames', erv: 'erv_frames', buffbro: 'buffbro_frames', ipo: 'ipo_frames', iporig: 'ipo', tank: 'tank_frames', tankrig: 'tank' };
-const NAMES = { gavin: 'GAVIN DAWSON', ipo: 'IPO', tank: 'TANK', ozone: 'OZONE', ryan: 'RYAN', jeff: 'JEFF', jeffrig: 'JEFF', ozonerig: 'OZONE', ryanrig: 'RYAN', gavin2: 'GAVIN DAWSON', rich: 'RICH', erv: 'ERV', buffbro: 'BUFF BRO BOT', iporig: 'IPO', tankrig: 'TANK', jay: 'JAY', monkey: 'MONKEY JOCKEY', nonna: 'NONNA', shockbot: 'SHOCKBOT' };
+const NAMES = { gavin: 'GAVIN DAWSON', ipo: 'IPO', tank: 'TANK', ozone: 'OZONE', ryan: 'RYAN', jeff: 'JEFF', jeffrig: 'JEFF', ozonerig: 'OZONE', ryanrig: 'RYAN', gavin2: 'GAVIN DAWSON', rich: 'RICH', erv: 'ERV', buffbro: 'BUFF BRO BOT', iporig: 'IPO', tankrig: 'TANK', jay: 'JAY', monkey: 'MONKEY JOCKEY', nonna: 'NONNA', shockbot: 'SHOCKBOT', '4waze': '4WAZE', dia: 'DIA', dirtyblakk: 'GABE', mantis: 'MANTIS', maxwell: 'MAXWELL', pilot: 'DRONE PILOT', vidu: 'VIDU' };
 
 const clean = s => String(s || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
 const START = clean(qs.get('cpu')) || DEFAULT;
@@ -36,22 +36,18 @@ async function resolve(id) {
   if (!dir) { id = DEFAULT; dir = dirFor(DEFAULT, skins) || DEFAULT; }
   return { id, dir, name: nameOf(id, skins.find(s => s.dir === dir)) };
 }
-// one tile per fighter folder (drawn frames and cut-out rigs both), default first, then by fighter
-const byDir = Object.fromEntries(Object.entries(DIR).map(([id, d]) => [d, id]));
-function idFor(s, skins) {
-  if (byDir[s.dir]) return byDir[s.dir];
-  const f = clean(s.fighter || s.dir.replace(/_frames$/, ''));
-  if (s.mode === 'frames') return f;
-  return skins.some(o => o !== s && clean(o.fighter) === f) ? f + 'rig' : f;
-}
+// one tile per fighter, default first, then by name. A fighter with both a drawn and a cut-out folder
+// shows the one its plain id opens (the drawn one, except Gavin); the other stays on its ?cpu= link.
 async function tiles() {
-  const skins = await loadRoster();
-  const out = skins.map(s => {
-    const id = idFor(s, skins);
-    return { id, dir: s.dir, fighter: clean(s.fighter || id), rig: s.mode !== 'frames', name: nameOf(id, s), thumb: s.thumb ? RIG + s.dir + '/' + s.thumb : null };
-  });
-  const def = dirFor(DEFAULT, skins);
-  out.sort((a, b) => (b.dir === def) - (a.dir === def) || a.fighter.localeCompare(b.fighter) || a.rig - b.rig);
+  const skins = await loadRoster(), ids = [];
+  for (const s of skins) { const id = clean(s.fighter || s.dir.replace(/_frames$/, '')); if (id && !ids.includes(id)) ids.push(id); }
+  const out = [];
+  for (const id of ids) {
+    const dir = dirFor(id, skins), e = skins.find(s => s.dir === dir);
+    if (!e) continue;
+    out.push({ id, dir, name: nameOf(id, e), thumb: e.thumb ? RIG + dir + '/' + e.thumb : null });
+  }
+  out.sort((a, b) => (b.id === DEFAULT) - (a.id === DEFAULT) || a.name.localeCompare(b.name));
   return out;
 }
 

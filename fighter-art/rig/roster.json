@@ -2,8 +2,26 @@
  "about": "Built by fight3d/tools/build_roster.py from the folders in fighter-art/rig/. Rerun it after adding a fighter folder.",
  "skins": [
   {
+   "dir": "4waze_frames",
+   "fighter": "4waze",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
    "dir": "buffbro_frames",
    "fighter": "buffbro",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "dia_frames",
+   "fighter": "dia",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "dirtyblakk_frames",
+   "fighter": "dirtyblakk",
    "mode": "frames",
    "thumb": "stance.webp"
   },
@@ -56,6 +74,18 @@
    "thumb": "stance.webp"
   },
   {
+   "dir": "mantis_frames",
+   "fighter": "mantis",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "maxwell_frames",
+   "fighter": "maxwell",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
    "dir": "monkey_frames",
    "fighter": "monkey",
    "mode": "frames",
@@ -76,6 +106,12 @@
   {
    "dir": "ozone_frames",
    "fighter": "ozone",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "pilot_frames",
+   "fighter": "pilot",
    "mode": "frames",
    "thumb": "stance.webp"
   },
@@ -112,6 +148,12 @@
   {
    "dir": "tank_frames",
    "fighter": "tank",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "vidu_frames",
+   "fighter": "vidu",
    "mode": "frames",
    "thumb": "stance.webp"
   }

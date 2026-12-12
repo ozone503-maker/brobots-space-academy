@@ -78,10 +78,9 @@ tiles().then(list => {
   const box = $('roster'); box.textContent = '';
   for (const t of list) {
     const b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.dataset.id = t.id; b.dataset.dir = t.dir;
-    b.setAttribute('role', 'option'); b.setAttribute('aria-label', t.rig ? t.name + ' cut-out' : t.name);
+    b.setAttribute('role', 'option'); b.setAttribute('aria-label', t.name);
     if (t.thumb) { const im = new Image(); im.src = t.thumb; im.alt = ''; im.draggable = false; b.append(im); }
     const s = document.createElement('span'); s.textContent = t.name; b.append(s);
-    if (t.rig) { const k = document.createElement('i'); k.textContent = 'CUT-OUT'; b.append(k); }
     b.onclick = () => choose(t); box.append(b);
   }
   markPick();

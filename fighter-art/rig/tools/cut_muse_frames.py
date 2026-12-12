@@ -37,6 +37,10 @@ CFG = {
     'jay': {'hat': 5, 'noface': ('down',), 'down_len': True},
     'monkey': {'hat': 0, 'noface': ('down', 'hook_r', 'hit')},
     'nonna': {'hat': 35, 'noface': ('down',), 'down_len': True},
+    # round 3 (Dec 12, cut with --sil: no face model in that environment)
+    # their down is shot from the feet (soles to camera), so it is sized by height share, not body length; Maxwell lies sideways
+    '4waze': {'hat': 0}, 'dia': {'hat': 0}, 'dirtyblakk': {'hat': 0}, 'mantis': {'hat': 0},
+    'maxwell': {'hat': 30, 'down_len': True}, 'pilot': {'hat': 0}, 'vidu': {'hat': 0},
     'shockbot': {'hat': 40, 'noface': ('down',), 'down_len': True, 'kfix': {'midfall': 1.4}},  # midfall has no face: sized by silhouette height (0.84 of stance)
 }
 
@@ -169,9 +173,15 @@ RANGE = {'walk': (.95, 1.04), 'walk2': (.95, 1.04), 'jab': (.93, 1.04), 'jab_r':
          'kick_r': (.97, 1.08), 'rchamber': (.97, 1.08), 'rkick': (.85, 1.05), 'block': (.93, 1.03), 'dodge': (.80, 1.0),
          'hit': (.85, 1.03), 'midfall': (.50, .95), 'getup': (.45, .85)}
 
+# --sil (no face model at hand): each pose's silhouette height as a share of stance, the median over the
+# frames fighters cut with faces (ay / stance ay). Down is sized by body length (down_len) instead.
+SIL = {'walk': .994, 'walk2': .999, 'jab': .984, 'hook': .966, 'upper': .915, 'chamber': 1.027, 'kick': 1.024,
+       'rchamber': 1.051, 'rkick': 1.045, 'block': 1.025, 'dodge': .863, 'hit': .95, 'midfall': .801, 'getup': .673,
+       'jab_r': .953, 'hook_r': .962, 'upper_r': .922, 'kick_r': 1.017, 'down': .312}
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('name'); ap.add_argument('src'); ap.add_argument('out')
-    ap.add_argument('--only', default=''); ap.add_argument('--debug', default='')
+    ap.add_argument('--only', default=''); ap.add_argument('--debug', default=''); ap.add_argument('--sil', action='store_true')
     A = ap.parse_args()
     cfg = CFG.get(A.name, {'hat': 0})
     os.makedirs(A.out, exist_ok=True)
@@ -187,14 +197,21 @@ def main():
         rgba = key(a, cfg.get('spill', 'all'))
         al = rgba[..., 3] > 128
         ys, xs = np.nonzero(al)
-        res = measure(A.name, a, al)
+        res = None if A.sil else measure(A.name, a, al)
         if res and (res[0] < MIN_SCORE or name in cfg.get('noface', ())): res = None
         F[name] = dict(rgba=rgba, ys=ys, xs=xs, res=res, gy=ys.max())
     st = F['stance']; ref = st['res']
     s_stance = STANCE_FRAC * ART_H / (st['gy'] - st['ys'].min() - cfg['hat'])
-    h0 = (st['gy'] - ref[3]) * s_stance
     K_ = {}
-    for name, f in F.items():
+    if A.sil:
+        sh = st['gy'] - st['ys'].min()
+        for name, f in F.items():
+            K_[name] = ((f['gy'] - f['ys'].min()) / (SIL.get(name, 1.0) * sh), 'silhouette')
+        F_iter = []
+    else:
+        h0 = (st['gy'] - ref[3]) * s_stance
+        F_iter = F.items()
+    for name, f in F_iter:
         r = f['res']
         if name == 'stance': K_[name] = (1.0, 'stance'); continue
         if r is None or not (0.55 < r[1] / ref[1] < 1.8): K_[name] = (None, 'no head'); continue
@@ -205,7 +222,8 @@ def main():
                 qc = min(max(q, lo), hi); k = (f['gy'] - r[3]) * s_stance / (qc * h0); note += f' clamped {q:.2f}->{qc:.2f}'
         K_[name] = (k, note)
     stand = [v[0] for n, v in K_.items() if v[0] and n not in ('midfall', 'down', 'getup')]
-    kmed = float(np.median(stand))
+    kmed = float(np.median(stand)) if stand else 1.0
+    if A.sil: h0 = (st['gy'] - st['ys'].min()) * s_stance
     meta, dbg = {}, []
     for name, f in F.items():
         k, note = K_[name]
