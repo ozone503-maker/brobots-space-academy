@@ -1,0 +1,83 @@
+{
+ "about": "Built by fight3d/tools/build_roster.py from the folders in fighter-art/rig/. Rerun it after adding a fighter folder.",
+ "skins": [
+  {
+   "dir": "buffbro_frames",
+   "fighter": "buffbro",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "erv_frames",
+   "fighter": "erv",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "gavin",
+   "fighter": "gavin",
+   "mode": "rig",
+   "thumb": "thumb.webp"
+  },
+  {
+   "dir": "gavin_frames",
+   "fighter": "gavin",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "ipo",
+   "fighter": "ipo",
+   "mode": "rig",
+   "thumb": "thumb.webp"
+  },
+  {
+   "dir": "jeff",
+   "fighter": "jeff",
+   "mode": "rig",
+   "thumb": "thumb.webp"
+  },
+  {
+   "dir": "jeff_frames",
+   "fighter": "jeff",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "ozone",
+   "fighter": "ozone",
+   "mode": "rig",
+   "thumb": "thumb.webp"
+  },
+  {
+   "dir": "ozone_frames",
+   "fighter": "ozone",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "rich_frames",
+   "fighter": "rich",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "ryan",
+   "fighter": "ryan",
+   "mode": "rig",
+   "thumb": "thumb.webp"
+  },
+  {
+   "dir": "ryan_frames",
+   "fighter": "ryan",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "tank",
+   "fighter": "tank",
+   "mode": "rig",
+   "thumb": "thumb.webp"
+  }
+ ]
+}

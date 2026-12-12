@@ -1,17 +1,14 @@
-// fight3d/rig2d.js: draws Gavin's 2D cut-out rig on a camera-facing card in the 3D ring.
+// fight3d/rig2d.js: draws the opponent's 2D cut-out rig or drawn frames on a camera-facing card in the 3D ring.
 // Real size (6 ft human). Smooth crossfades, secondary follow-through, walk cycle, hooks/uppercuts, crumple fall.
 // ?rig=0 keeps the old 3D mesh.
 import * as THREE from 'three';
 import { clamp, ease, qs } from './util.js?v=h3';
 import { FLOOR, scene } from './stage.js?v=h3';
 import { loadRig, channels, blend, draw, mul, T, S } from '../fighter-art/rig/rig.js?v=h5';
+import { START, resolve } from './roster.js?v=h3';
 
 const ON = qs.get('rig') !== '0';
-const CPU = (qs.get('cpu') || 'gavin').toLowerCase(); // gavin (default, cut-out) | ipo | tank (cut-out) | jeff, ozone, ryan, rich, erv, buffbro, gavin2 (drawn frames) | jeffrig, ozonerig, ryanrig (old cut-outs)
-const FIGHTERS = new Set(['gavin', 'ipo', 'tank', 'ozone', 'ryan', 'jeff', 'jeffrig', 'ozonerig', 'ryanrig', 'gavin2', 'rich', 'erv', 'buffbro']);
-const FIGHTER = FIGHTERS.has(CPU) ? CPU : 'gavin';
-const SKIN_DIR = ({ jeff: 'jeff_frames', jeffrig: 'jeff', ozone: 'ozone_frames', ozonerig: 'ozone', ryan: 'ryan_frames', ryanrig: 'ryan', gavin2: 'gavin_frames', rich: 'rich_frames', erv: 'erv_frames', buffbro: 'buffbro_frames' })[FIGHTER] || FIGHTER;
-const FRAME_SKINS = new Set(['jeff_frames', 'ozone_frames', 'ryan_frames', 'gavin_frames', 'rich_frames', 'erv_frames', 'buffbro_frames']); // skin.json mode "frames": one drawn photo per pose, no bones
+// ?cpu=<id> picks the opponent (see roster.js); the select screen swaps fighters in place with setFighter(id)
 const HUMAN_M = 1.83; // skeleton bone height; skin.scale may shrink a fighter
 const SKULL_TO_FEET_PX = 1209;
 const AX0 = -330, AX1 = 864, AY0 = -150, AY1 = 1265, K = 0.62;
@@ -71,14 +68,22 @@ function drawFrame(e, breathe) {
   cx.restore();
 }
 
-if (ON) (FRAME_SKINS.has(SKIN_DIR) ? loadFrames : loadRig)('fighter-art/rig/', SKIN_DIR).then(r => {
-  rig = r; groundY = r.SKIN.groundY; artCX = r.SKIN.artSize[0] / 2;
+let loadN = 0;
+// load a fighter skin and put it on the card; the old one stays up until the new one is ready
+async function setFighter(id) {
+  const n = ++loadN, who = await resolve(id);
+  const skin = await fetch('fighter-art/rig/' + who.dir + '/skin.json').then(r => r.json());
+  const r = await (skin.mode === 'frames' ? loadFrames : loadRig)('fighter-art/rig/', who.dir);
+  if (n !== loadN) return who; // a newer pick won
+  rig = r; groundY = r.SKIN.groundY; artCX = r.SKIN.artSize[0] / 2; lag = null; st8.key = ''; st8.prev = null; st8.fade = 0;
   const sk = (r.SKIN.scale || 1);
   plane.scale.setScalar(sk);
   plane.position.set(((AX0 + AX1) / 2 - artCX) * M_PER_PX * sk, (groundY - (AY0 + AY1) / 2) * M_PER_PX * sk, 0);
-  card.visible = true; shadow.visible = true; window.__rigReady = true; window.__fighter = FIGHTER;
+  card.visible = true; shadow.visible = true; window.__rigReady = true; window.__fighter = who.id;
   window.__rigHeightPx = () => { const c = window.__cam; if (!c) return 0; const a = new THREE.Vector3(0, 0, 0), b = new THREE.Vector3(0, HUMAN_M * sk, 0); card.localToWorld(a); card.localToWorld(b); a.project(c); b.project(c); return (b.y - a.y) / 2 * innerHeight * devicePixelRatio; };
-}).catch(e => console.error('rig load failed', e));
+  return who;
+}
+if (ON) setFighter(START).catch(e => console.error('rig load failed', e));
 
 function target(f, clock, dt) {
   const sec = f.st / 60;
@@ -173,4 +178,4 @@ function update(f, cam, x, z, clock, dt) {
   shadow.scale.set(1 + fallen * 0.85 + moveSpd * 0.04, 0.62 + fallen * 0.55, 1);
   shadow.material.opacity = 0.42 + fallen * 0.18;
 }
-export { ON as RIG_ON, update as updateRig, card as rigCard };
+export { ON as RIG_ON, update as updateRig, card as rigCard, setFighter };

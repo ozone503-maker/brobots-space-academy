@@ -124,7 +124,7 @@ app.addEventListener('touchstart', tw(pDown), { passive: false });
 app.addEventListener('touchmove', tw(pMove), { passive: false });
 app.addEventListener('touchend', tw(pUp), { passive: false });
 app.addEventListener('touchcancel', tw(pUp), { passive: false });
-document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (!(G.mode === 'title' && e.target.closest && e.target.closest('.scroll'))) e.preventDefault(); }, { passive: false }); // menu lists may scroll
 const mouseOnly = (fn) => (e) => { if (e.pointerType !== 'mouse') return; if (e.type === 'pointerdown' && e.button !== 0) return; fn(e); };
 app.addEventListener('pointerdown', mouseOnly(pDown));
 addEventListener('pointermove', mouseOnly(pMove));

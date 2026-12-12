@@ -24,6 +24,18 @@ html,body{margin:0;height:100%;background:#1a0826;overflow:hidden;touch-action:n
 .screen h1{font-size:46px;font-style:italic;margin:0;color:#ffe14d;text-shadow:0 5px 0 #c0310a,0 0 30px #ff6a00}
 .screen h2{font-size:15px;margin:8px 0 14px;opacity:.9}
 .screen ul{text-align:left;font-size:14px;line-height:1.45;padding-left:18px;max-width:330px}.screen li{margin-bottom:6px}.kb{opacity:.7;font-size:12px}
+.screen ul{min-height:0;overflow-y:auto;flex:0 1 auto;margin:0 0 6px}
+#app .scroll{touch-action:pan-y}#app .roster{touch-action:pan-x}
+.pick{width:100%;max-width:380px;flex:0 0 auto}
+.vs{font-weight:900;font-size:12px;letter-spacing:1px;min-height:22px}.vs b{color:#ffe14d;font-size:18px;font-style:italic;text-shadow:0 2px 0 #c0310a}
+.roster{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:6px 4px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior:contain}
+.roster::-webkit-scrollbar{display:none}
+.tile{flex:0 0 72px;height:96px;padding:0;border:2px solid #fff6;border-radius:10px;background:radial-gradient(circle at 50% 28%,#6a2f8f,#1a0826 75%);overflow:hidden;position:relative;color:#fff;scroll-snap-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tile img{position:absolute;left:50%;top:5px;height:250px;transform:translateX(-50%);pointer-events:none;-webkit-user-drag:none}
+.tile span{position:absolute;left:0;right:0;bottom:0;padding:12px 2px 4px;font-size:9px;font-weight:900;letter-spacing:.5px;line-height:1.1;background:linear-gradient(transparent,#000e 60%);pointer-events:none}
+.tile.on{border-color:#ffd400;box-shadow:0 0 0 2px #ff6a00,0 0 14px #ff6a00}
+.tile:active{transform:scale(.95)}
+.alt{display:block;margin:14px auto 0;padding:10px 22px;font-size:15px;font-weight:900;border-radius:30px;border:2px solid #fff;background:#0006;color:#fff}
 .diff button{margin:4px;padding:8px 12px;border-radius:8px;border:2px solid #fff;background:#0006;color:#fff;font-weight:800}
 .diff button.on{background:#ff6a00}
 .go{margin-top:14px;padding:14px 48px;font-size:24px;font-weight:900;border-radius:40px;border:3px solid #fff;background:linear-gradient(#ff7a00,#ff2a5c);color:#fff}
