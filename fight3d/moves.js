@@ -1,11 +1,11 @@
 // fight3d/moves.js: pure data. Tuning (T), CPU reaction delays (DIFF), move frame data incl. sweep rules (MOVES),
 // light-move set (LIGHT) and per-move swipe flow ranges (FLOW/flowT). No side effects.
-import { clamp } from './util.js?v=h3';
+import { clamp } from './util.js?v=h4';
 
 // ================= TUNING =================
 const T = {
   hp: 1000, balMax: 100, balRegen: 0.35, balRegenDelay: 50,
-  roundTime: 60, walk: 0.042, strafe: 0.036, minSep: 1.15, ringR: 3.55,
+  roundTime: 60, walk: 0.042, strafe: 0.036, minSep: 1.0, ringR: 3.55,
   speedMin: 0.85, speedMax: 1.6, chip: 0.12, blockBal: 0.4, counterMul: 1.25,
   downFrames: 150, superCost: 100,
 };

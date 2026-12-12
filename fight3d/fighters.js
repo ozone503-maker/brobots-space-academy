@@ -1,8 +1,8 @@
 // fight3d/fighters.js: mesh builders. Toon ramp + inverted-hull ink outline, Gavin's articulated body (OJ),
 // player ghost body, kick legs (skin shin/foot), first-person fists and forearms.
 import * as THREE from 'three';
-import { rnd } from './util.js?v=h3';
-import { camera, palm, scene, uTime } from './stage.js?v=h3';
+import { qs, rnd } from './util.js?v=h4';
+import { camera, palm, scene, uTime } from './stage.js?v=h4';
 
 // ---------------- opponent: articulated humanoid (photoreal-comic: toon ramp + inverted-hull ink outlines) ----------------
 const toonRamp = (() => { const d = new Uint8Array([70, 140, 205, 255]); const t = new THREE.DataTexture(d, 4, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
@@ -88,6 +88,9 @@ const OJ = buildOpponent();
 const JOINTS = ['hips', 'spine', 'chest', 'neck', 'head', 'sL', 'eL', 'sR', 'eR', 'tL', 'kL', 'tR', 'kR'];
 
 // ---------------- player: ghost body + bare fists ----------------
+// your fists, forearms and kick legs live in one camera-space group. With the close camera it is scaled toward
+// the lens so strikes land on the opponent instead of behind him; on screen they keep their old size and place.
+const handSpace = new THREE.Group(); handSpace.scale.setScalar(+(qs.get('handscale') ?? 0.9)); camera.add(handSpace);
 const ghostMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   uniforms: { col: { value: new THREE.Color(0x66e0ff) }, uTime },
@@ -107,7 +110,7 @@ const legMat = new THREE.MeshBasicMaterial({ color: 0x8fe6ff, transparent: true,
 const legCore = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
 const legSkin = new THREE.MeshPhysicalMaterial({ color: 0x9a6a4c, roughness: 0.7, sheen: 0.25, sheenColor: new THREE.Color(0xc0705a) });
 const ghostLegs = [0, 1].map(() => { // ghost leg: thigh + shin + foot, camera space (feet stay ghost, just brighter)
-  const g = new THREE.Group(); g.visible = false; camera.add(g);
+  const g = new THREE.Group(); g.visible = false; handSpace.add(g);
   const seg = (r0, r1) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, 1, 14, 1), legMat); const c = new THREE.Mesh(new THREE.CylinderGeometry(r0 * 0.45, r1 * 0.45, 1, 8, 1), legCore); g.add(m); return m; };
   const thigh = seg(0.11, 0.135);
   const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.085, 1, 16, 1), legSkin); g.add(shin);
@@ -162,7 +165,7 @@ function buildFist(s) { // s=-1 left, 1 right; fist faces -z (camera forward), b
   const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.036, 0.07, 16), handWrap); wrist.rotation.x = Math.PI / 2; wrist.scale.set(1.15, 1, 0.85); wrist.position.set(0, -0.004, 0.06); g.add(wrist);
   g.traverse(o => { if (o.isMesh) { o.userData.noInk = true; o.castShadow = false; } });
   g.scale.setScalar(0.5); // shrunk Kudoken fists so they clear Gavin at punch-out camera
-  camera.add(g); return g;
+  handSpace.add(g); return g;
 }
 // forearms: camera-space tapered limbs from each wrist down/out to off-screen anchors at the bottom corners
 const foreArms = [-1, 1].map(s => { const g = new THREE.Group();
@@ -170,7 +173,7 @@ const foreArms = [-1, 1].map(s => { const g = new THREE.Group();
   const bulge = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 12), handShade); bulge.scale.set(1.05, 3.2, 0.95); bulge.position.y = 0.72; g.add(bulge);
   const wr = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.03, 0.09, 16), handWrap); wr.position.y = 0.05; g.add(wr);
   const aura = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), kudoMat(0x3ad4ff, 0.35)); aura.scale.set(1.2, 2.4, 1.2); aura.position.y = 0.55; g.add(aura);
-  camera.add(g); return g; });
+  handSpace.add(g); return g; });
 const _wr = new THREE.Vector3(), _an = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 function placeForearm(i, h) {
   const fa = foreArms[i], s = i ? 1 : -1; _wr.set(0, 0, 0.085).applyMatrix4(h.matrix); // h is a direct child of camera
@@ -179,6 +182,6 @@ function placeForearm(i, h) {
   fa.quaternion.setFromUnitVectors(_up, _an.clone().sub(_wr).normalize());
 }
 const fists = [buildFist(-1), buildFist(1)];
-const handLight = new THREE.PointLight(0x66e0ff, 1.6, 3.2, 2); camera.add(handLight); handLight.position.set(0, 0.15, -0.4);
+const handLight = new THREE.PointLight(0x66e0ff, 1.6, 3.2, 2); handSpace.add(handLight); handLight.position.set(0, 0.15, -0.4);
 
 export { JOINTS, LEGP, LK, OJ, _fd, _fz, _v, fists, ghost, ghostArms, ghostLegs, legMat, placeForearm, placeSeg };
