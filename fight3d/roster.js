@@ -23,6 +23,7 @@ function dirFor(id, skins) {
   const has = d => skins.some(s => s.dir === d);
   if (has(id + '_frames')) return id + '_frames';
   if (has(id)) return id;
+  if (/rig$/.test(id) && has(id.slice(0, -3))) return id.slice(0, -3); // <fighter>rig = the cut-out folder
   return null;
 }
 // resolve an id to { id, dir, name }; unknown ids fall back to the default fighter like before
@@ -35,17 +36,22 @@ async function resolve(id) {
   if (!dir) { id = DEFAULT; dir = dirFor(DEFAULT, skins) || DEFAULT; }
   return { id, dir, name: nameOf(id, skins.find(s => s.dir === dir)) };
 }
-// one tile per fighter id, in folder order, default first
+// one tile per fighter folder (drawn frames and cut-out rigs both), default first, then by fighter
+const byDir = Object.fromEntries(Object.entries(DIR).map(([id, d]) => [d, id]));
+function idFor(s, skins) {
+  if (byDir[s.dir]) return byDir[s.dir];
+  const f = clean(s.fighter || s.dir.replace(/_frames$/, ''));
+  if (s.mode === 'frames') return f;
+  return skins.some(o => o !== s && clean(o.fighter) === f) ? f + 'rig' : f;
+}
 async function tiles() {
-  const skins = await loadRoster(), ids = [];
-  for (const s of skins) { const id = clean(s.fighter || s.dir.replace(/_frames$/, '')); if (id && !ids.includes(id)) ids.push(id); }
-  ids.sort((a, b) => (b === DEFAULT) - (a === DEFAULT));
-  const out = [];
-  for (const id of ids) {
-    const dir = dirFor(id, skins), e = skins.find(s => s.dir === dir);
-    if (!e) continue;
-    out.push({ id, dir, name: nameOf(id, e), thumb: e.thumb ? RIG + dir + '/' + e.thumb : null });
-  }
+  const skins = await loadRoster();
+  const out = skins.map(s => {
+    const id = idFor(s, skins);
+    return { id, dir: s.dir, fighter: clean(s.fighter || id), rig: s.mode !== 'frames', name: nameOf(id, s), thumb: s.thumb ? RIG + s.dir + '/' + s.thumb : null };
+  });
+  const def = dirFor(DEFAULT, skins);
+  out.sort((a, b) => (b.dir === def) - (a.dir === def) || a.fighter.localeCompare(b.fighter) || a.rig - b.rig);
   return out;
 }
 

@@ -59,28 +59,29 @@ document.querySelectorAll('.diff button').forEach(b => b.onclick = () => { docum
 // ---------------- opponent select (title screen) ----------------
 // Tiles come from the fighter folders (roster.js). Tapping one loads that fighter into the ring behind the menu
 // and sets ?cpu= in the address bar, so the link you share opens on the same fighter.
-let pick = { id: START, name: F[1].name }, picking = null;
+let pick = { id: START, dir: null, name: F[1].name }, picking = null;
 function markPick() {
   $('pickName').textContent = pick.name;
   document.querySelectorAll('#roster .tile').forEach(b => {
-    const on = b.dataset.id === pick.id || b.dataset.name === pick.name;
+    const on = pick.dir ? b.dataset.dir === pick.dir : b.dataset.id === pick.id;
     b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
   });
 }
 function choose(t) {
   if (t.id === pick.id) return;
-  pick = { id: t.id, name: t.name }; F[1].name = t.name; markPick();
+  pick = { id: t.id, dir: t.dir, name: t.name }; F[1].name = t.name; markPick();
   picking = setFighter(t.id).catch(e => console.error('fighter load failed', e));
   try { const u = new URL(location.href); u.searchParams.set('cpu', t.id); history.replaceState(null, '', u); } catch (e) { }
 }
-resolve(START).then(w => { if (pick.id === START) { pick.name = w.name; F[1].name = w.name; markPick(); } });
+resolve(START).then(w => { if (pick.id === START) { pick.dir = w.dir; pick.name = w.name; F[1].name = w.name; markPick(); } });
 tiles().then(list => {
   const box = $('roster'); box.textContent = '';
   for (const t of list) {
-    const b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.dataset.id = t.id; b.dataset.name = t.name;
-    b.setAttribute('role', 'option'); b.setAttribute('aria-label', t.name);
+    const b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.dataset.id = t.id; b.dataset.dir = t.dir;
+    b.setAttribute('role', 'option'); b.setAttribute('aria-label', t.rig ? t.name + ' cut-out' : t.name);
     if (t.thumb) { const im = new Image(); im.src = t.thumb; im.alt = ''; im.draggable = false; b.append(im); }
     const s = document.createElement('span'); s.textContent = t.name; b.append(s);
+    if (t.rig) { const k = document.createElement('i'); k.textContent = 'CUT-OUT'; b.append(k); }
     b.onclick = () => choose(t); box.append(b);
   }
   markPick();
