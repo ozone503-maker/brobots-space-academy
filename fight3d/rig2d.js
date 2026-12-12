@@ -2,10 +2,10 @@
 // Real size (6 ft human). Smooth crossfades, secondary follow-through, walk cycle, hooks/uppercuts, crumple fall.
 // ?rig=0 keeps the old 3D mesh.
 import * as THREE from 'three';
-import { clamp, ease, qs } from './util.js?v=h3';
-import { FLOOR, scene } from './stage.js?v=h3';
+import { clamp, ease, qs } from './util.js?v=h4';
+import { FLOOR, scene } from './stage.js?v=h4';
 import { loadRig, channels, blend, draw, mul, T, S } from '../fighter-art/rig/rig.js?v=h5';
-import { START, resolve } from './roster.js?v=h3';
+import { START, resolve } from './roster.js?v=h4';
 
 const ON = qs.get('rig') !== '0';
 // ?cpu=<id> picks the opponent (see roster.js); the select screen swaps fighters in place with setFighter(id)
@@ -109,6 +109,10 @@ function target(f, clock, dt) {
     }
   }
   if (f.blocking) return ['block', 0.5, 'block'];
+  if (rig.FR) { // drawn frames: step whenever it moves, stride locked to ground covered so feet don't skate
+    if (moveSpd > 0.3 || window.__walkBias) { walkPh = (walkPh + Math.max(moveSpd, 0.6) * 0.64 * Math.max(dt || 1/60, 1/120)) % 0.9; return ['walk', walkPh, 'walk', 1]; }
+    return ['idle', clock % 1.8, 'idle', 0];
+  }
   const walkW = Math.max(window.__walkBias || 0, moveSpd > 0.35 ? clamp((moveSpd - 0.35) / 1.2, 0, 1) : 0);
   if (walkW > 0.05) {
     walkPh = (walkPh + (0.4 + moveSpd * 0.35 + (window.__walkBias || 0) * 0.5) * Math.max(dt || 1/60, 1/120)) % 0.9;
@@ -136,6 +140,7 @@ function followThrough(ch, dt) {
 }
 
 let lastState = '', lastSt = 0;
+let shownE = null, prevE = null, xf = 0, lean = 0, bobPh = 0; // frames mode: short crossfade, lean into steps, weight bob
 function update(f, cam, x, z, clock, dt) {
   if (!rig || !card.visible) return;
   const dx = x - lastX, dz = z - lastZ;
@@ -152,7 +157,11 @@ function update(f, cam, x, z, clock, dt) {
   st8.fade = Math.max(0, st8.fade - dt / FADE);
   if (rig.FR) { // drawn frames: hard cuts like a classic sprite fighter
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
-    drawFrame(pickFrame(key === 'walk' && walkW < 0.5 ? 'idle' : anim, t), anim === 'idle' ? Math.sin(t / 1.8 * Math.PI * 2) : 0);
+    const e = pickFrame(anim, t), br = anim === 'idle' ? Math.sin(t / 1.8 * Math.PI * 2) : 0;
+    if (shownE && e[0] !== shownE[0]) { prevE = shownE; xf = 1; }
+    shownE = e; xf = Math.max(0, xf - dt / (f.state === 'atk' ? 0.05 : 0.09)); // strikes still snap, everything else eases
+    drawFrame(e, br);
+    if (xf > 0 && prevE) { cx.globalAlpha = xf * 0.85; drawFrame(prevE, 0); cx.globalAlpha = 1; }
   } else {
   let ch = channels(rig, anim, t);
   if (st8.prev && st8.fade > 0) {
@@ -168,8 +177,17 @@ function update(f, cam, x, z, clock, dt) {
   }
   tex.needsUpdate = true;
   const hop = f.hop > 0 ? Math.sin(f.hop / 18 * Math.PI) * 0.28 : 0;
-  card.position.set(x, FLOOR + hop, z);
-  card.rotation.set(0, Math.atan2(cam.position.x - x, cam.position.z - z), 0);
+  // weight: a small dip on each step, lean into sideways steps, rock back when hit, lean in on the wind-up
+  const vx = cam.position.x - x, vz = cam.position.z - z, vl = Math.hypot(vx, vz) || 1, ux = vx / vl, uz = vz / vl; // toward camera
+  const side = (dx * uz - dz * ux) / Math.max(dt, 1 / 120); // sideways speed in m/s, camera's view
+  lean += (clamp(side * 0.05, -0.07, 0.07) - lean) * Math.min(1, dt * 8);
+  if (anim === 'walk') bobPh += moveSpd * dt * 7; const bob = anim === 'walk' ? -Math.abs(Math.sin(bobPh)) * 0.025 : 0;
+  const tellK = f.state === 'atk' && !f.isPlayer && f.st <= f.move.s ? ease(f.st / f.move.s) : 0;
+  const rock = f.state === 'hit' ? Math.sin(clamp(f.st / Math.max(1, f.hs), 0, 1) * Math.PI) * 0.1 : 0;
+  card.position.set(x - ux * rock + ux * tellK * 0.06, FLOOR + hop + bob, z - uz * rock + uz * tellK * 0.06);
+  card.rotation.set(0, Math.atan2(vx, vz), lean);
+  // the tell: the CPU glows hot while it winds up, so you can see a strike coming and block it
+  mat.color.setRGB(1 + tellK * 0.7, 1 + tellK * 0.3, 1 - tellK * 0.15);
   // soft tip only late in a fall (crumple anim does the work); getup has none
   let tip = 0;
   if (f.state === 'down' || f.state === 'ko') tip = 0;

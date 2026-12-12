@@ -1,14 +1,14 @@
 // fight3d/combat.js: fighter state (F, G), state machine (stepFighter), startMove/dodge, hit resolution,
 // stun, knockdowns (trip sweeps don't count), KO.
 import * as THREE from 'three';
-import { $, clamp, lerp, qs, rnd } from './util.js?v=h3';
-import { FLOW, LIGHT, MOVES, T } from './moves.js?v=h3';
-import { START, nameOf } from './roster.js?v=h3';
+import { $, clamp, lerp, qs, rnd } from './util.js?v=h4';
+import { FLOW, LIGHT, MOVES, T } from './moves.js?v=h4';
+import { START, nameOf } from './roster.js?v=h4';
 const CPU_NAME = nameOf(START); // the select screen renames F[1] when you pick someone else
-import { FLOOR, sfx } from './stage.js?v=h3';
-import { dbg, showBanner } from './hud.js?v=h3';
-import { spark } from './anim.js?v=h3';
-import { endRound } from './main.js?v=h3';
+import { FLOOR, sfx } from './stage.js?v=h4';
+import { dbg, showBanner } from './hud.js?v=h4';
+import { spark } from './anim.js?v=h4';
+import { endRound } from './main.js?v=h4';
 
 // ---------------- fighters + combat ----------------
 function mkFighter(name, isPlayer) {
@@ -17,11 +17,12 @@ function mkFighter(name, isPlayer) {
     inp: { mx: 0, mz: 0, block: false, atk: null, dodge: 0, spd: 1 }, ai: { t: 0, plan: [], strafe: 1, hist: [] } };
 }
 const F = [mkFighter('YOU', true), mkFighter(CPU_NAME, false)];
+const TELL = { easy: 2.4, normal: 2.0, hard: 1.6 }; // CPU attack startup multiplier (the tell)
 const G = { mode: 'title', round: 1, timer: T.roundTime, tf: 0, hitstop: 0, shake: 0, banner: '', bannerT: 0, phaseT: 0, diff: 'normal', matchesDone: 0, frames: 0, fps: 60, winner: null };
 
 function resetPositions() {
-  F[0].x = 0; F[0].z = 1.0; F[1].x = 0; F[1].z = -1.0;
-  for (const f of F) { f.hp = T.hp; f.bal = T.balMax; f.state = 'idle'; f.st = 0; f.move = null; f.dodge = 0; f.downs = 0; f.react = null; f.blocking = false; }
+  F[0].x = 0; F[0].z = 0.525; F[1].x = 0; F[1].z = -0.525; // start at punching distance
+  for (const f of F) { f.hp = T.hp; f.bal = T.balMax; f.state = 'idle'; f.st = 0; f.move = null; f.dodge = 0; f.downs = 0; f.react = null; f.blocking = false; f.smx = 0; f.smz = 0; }
 }
 function dist() { return Math.hypot(F[1].x - F[0].x, F[1].z - F[0].z); }
 function dirTo(a, b) { const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 1; return [dx / d, dz / d]; }
@@ -29,7 +30,10 @@ function canAct(f) { return f.state === 'idle' || f.state === 'block'; }
 function startMove(f, k) {
   if (!canAct(f)) return false;
   if (k === 'super') { if (f.superUsed || f.meter < T.superCost) return false; f.superUsed = true; f.meter = 0; }
-  f.state = 'atk'; f.move = MOVES[k]; f.mk = k; f.st = 0; f.hitDone = false; f.whiffed = false; f.blocking = false;
+  f.state = 'atk'; f.move = MOVES[k]; f.mk = k; f.seq = (f.seq || 0) + 1;
+  if (!f.isPlayer) { const m = MOVES[k]; f.move = { ...m, s: Math.round(m.s * (TELL[G.diff] || 2)) }; } // CPU wind-up is slow enough to read and block
+  else { const ai = F[1].ai; ai.rep = ai.lastK === k ? (ai.rep || 0) + 1 : 0; ai.lastK = k; } // the CPU reads repeats: same move twice running gets blocked
+  f.st = 0; f.hitDone = false; f.whiffed = false; f.blocking = false;
   f.spd = clamp(f.inp.spd || 1, T.speedMin, T.speedMax);
   if (f.isPlayer) { f.hand = f.inp.hand ?? (k === 'jab' ? 0 : 1); f.inp.hand = undefined; f.mod = f.inp.mod || { t: 0.5, c: 0, L: 0.35, cv: 0 }; f.inp.mod = undefined; const FL = FLOW[k]; f.ht = FL ? lerp(FL.ht[0], FL.ht[1], f.mod.t) : 0; (window.__acts = window.__acts || []).push({ k, hand: f.hand, spd: +f.spd.toFixed(2), ht: +f.ht.toFixed(2), t01: +f.mod.t.toFixed(2), t: Math.round(performance.now()) }); }
   return true;
@@ -39,7 +43,7 @@ function startDodge(f, dir) {
 }
 function resolveHit(a, d) {
   const m = a.move;
-  const reach = m.reach * (a.isPlayer && a.mod ? 0.93 + 0.12 * a.mod.L : 1);
+  const reach = a.isPlayer ? Math.max(m.reach, 1.9) : m.reach; // fixed reach: at fighting distance every strike connects unless blocked or dodged
   if (dist() > reach) { a.whiffed = true; return; }
   if (d.state === 'dodge' && d.st >= 2 && d.st <= 13) { a.whiffed = true; return; }
   if (d.state === 'down' || d.state === 'ko') { a.whiffed = true; return; }
@@ -48,7 +52,7 @@ function resolveHit(a, d) {
   const counter = d.state === 'atk' && d.st < d.move.s;
   let scale = Math.min(T.speedMax * T.counterMul, clamp(a.spd, T.speedMin, T.speedMax) * (counter ? T.counterMul : 1));
   const htNow = a.isPlayer && a.ht ? a.ht : 0;
-  if (m.sweep && !d.isPlayer && canAct(d) && !d.blocking && rnd() < 0.3) { a.whiffed = true; d.vy = 0; d.hop = 18; dbg('Gavin hopped the sweep'); return; }
+  if (m.sweep && !d.isPlayer && canAct(d) && !d.blocking && d.ai.rep >= 1) { a.whiffed = true; d.vy = 0; d.hop = 18; dbg('CPU hopped the repeated sweep'); return; }
   if (m.sweep && d.blocking && canAct(d)) { d.state = 'block'; d.st = -6; a.whiffed = true; spark(hitPos, 0.5, 0x88ccff); sfx('block'); dbg('sweep checked'); return; }
   const underGuard = htNow && htNow < 1.38 && !d.isPlayer && !m.sweep; // Gavin's guard is high: body/low shots get under it
   if (underGuard && d.blocking) { scale *= 0.8; dbg('under guard @' + htNow.toFixed(2)); }
@@ -62,7 +66,7 @@ function resolveHit(a, d) {
     d.hp -= dmg; d.bal -= Math.min(m.bal * scale, a.mk === 'super' ? 50 : 22);
     if (a.isPlayer || d.isPlayer) dbg('hit ' + a.mk + ' ' + dmg + ' dmg -> ' + (d.isPlayer ? 'you' : 'cpu') + ' ' + Math.max(0, Math.round(d.hp))); d.balDelay = T.balRegenDelay;
     a.meter = Math.min(100, a.meter + m.meter * scale); d.meter = Math.min(100, d.meter + m.meter * 0.5);
-    d.state = 'hit'; d.st = 0; d.hs = d.isPlayer ? Math.min(m.hs, 12) : m.hs; d.move = null; d.react = (htNow ? htNow < 1.42 : m.body || (a.mk === 'hook' && rnd() < 0.5)) ? 'hitBody' : 'hitHead';
+    d.state = 'hit'; d.st = 0; d.hs = d.isPlayer ? Math.min(m.hs, 12) : m.hs; d.move = null; d.react = (htNow ? htNow < 1.42 : m.body) ? 'hitBody' : 'hitHead';
     if (a.isPlayer) a.lastHit = { k: a.mk, ht: htNow, dmg, react: d.react };
     d.vx += fx * 0.04 * scale; d.vz += fz * 0.04 * scale;
     G.hitstop = Math.round(m.stop * (counter ? 1.4 : 1) * (a.isPlayer && LIGHT[a.mk] ? 0.5 : 1)); G.shake = m.shake * scale * (counter ? 1.4 : 1);
@@ -96,11 +100,12 @@ function stepFighter(f, o) {
       if (inp.dodge) { startDodge(f, inp.dodge); inp.dodge = 0; break; }
       if (inp.atk && f.isPlayer && (inp.atkF || 0) < (f.actF || 0) - 10) { dbg('dropped stale ' + inp.atk); inp.atk = null; }
       if (inp.atk) { const k = inp.atk; inp.atk = null; if (startMove(f, k)) { sfx('whoosh', k === 'jab' ? 0.6 : 1); break; } }
-      { // movement relative to foe
+      { // movement relative to foe; the CPU eases into and out of steps so it carries weight
         const [fx, fz] = dirTo(f, o); const rx = -fz, rz = fx;
         const sp = f.blocking ? 0.5 : 1;
-        f.x += (fx * inp.mz * T.walk + rx * inp.mx * T.strafe) * sp;
-        f.z += (fz * inp.mz * T.walk + rz * inp.mx * T.strafe) * sp;
+        const k = f.isPlayer ? 1 : 0.07; f.smx = lerp(f.smx || 0, inp.mx, k); f.smz = lerp(f.smz || 0, inp.mz, k);
+        f.x += (fx * f.smz * T.walk + rx * f.smx * T.strafe) * sp;
+        f.z += (fz * f.smz * T.walk + rz * f.smx * T.strafe) * sp;
       }
       break;
     case 'atk': {

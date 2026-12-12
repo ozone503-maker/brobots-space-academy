@@ -1,6 +1,6 @@
 // fight3d/roster.js: who you can fight. The roster comes from the fighter folders (fighter-art/rig/roster.json,
 // rebuilt by fight3d/tools/build_roster.py). ?cpu=<id> picks one; old ids keep their folders.
-import { qs } from './util.js?v=h3';
+import { qs } from './util.js?v=h4';
 
 const RIG = 'fighter-art/rig/';
 const DEFAULT = 'gavin';

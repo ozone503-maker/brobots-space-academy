@@ -1,17 +1,17 @@
 // fight3d/main.js: entry point. Round/match flow (start/end round, tick), window.FIGHT test hook,
 // fixed 60Hz loop and adaptive quality.
 import * as THREE from 'three';
-import { $, AUTO, qs } from './util.js?v=h3';
-import { DIFF, T } from './moves.js?v=h3';
-import { ac, camera, composer, renderer, resize, scene, setPR, setUseBloom, sfx, sun, useBloom } from './stage.js?v=h3';
-import { OJ, fists } from './fighters.js?v=h3';
-import { showBanner, updateHUD } from './hud.js?v=h3';
-import { F, G, canAct, resetPositions, separate, stepFighter, startMove, knockdown } from './combat.js?v=h3';
-import { think } from './cpu.js?v=h3';
-import { applyPose, curPose, updateVisuals } from './anim.js?v=h3';
-import { PI, drawTrails, readPlayer } from './input.js?v=h3';
-import { setFighter } from './rig2d.js?v=h3';
-import { START, resolve, tiles } from './roster.js?v=h3';
+import { $, AUTO, qs } from './util.js?v=h4';
+import { DIFF, T } from './moves.js?v=h4';
+import { ac, camera, composer, renderer, resize, scene, setPR, setUseBloom, sfx, sun, useBloom } from './stage.js?v=h4';
+import { OJ, fists } from './fighters.js?v=h4';
+import { showBanner, updateHUD } from './hud.js?v=h4';
+import { F, G, canAct, resetPositions, separate, stepFighter, startMove, knockdown } from './combat.js?v=h4';
+import { think } from './cpu.js?v=h4';
+import { applyPose, curPose, updateVisuals } from './anim.js?v=h4';
+import { PI, drawTrails, readPlayer } from './input.js?v=h4';
+import { setFighter } from './rig2d.js?v=h4';
+import { START, resolve, tiles } from './roster.js?v=h4';
 const CAP = qs.has('cap'); // capture mode: no rAF loop, the page calls window.capStep(ms) per video frame
 const SCRIPT = qs.has('script'); // scripted capture: window.__force drives moves; AI is muted while a script is active
 let scriptHold = null; // { who, kind, framesLeft, mx, mz }

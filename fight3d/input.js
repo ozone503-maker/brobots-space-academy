@@ -1,12 +1,12 @@
 // fight3d/input.js: touch/mouse/keyboard input, pad layout + hit-testing, swipe-to-move mapping,
 // input buffer handoff (readPlayer), sweep cooldown, pad + trail drawing.
-import { $, clamp, lerp } from './util.js?v=h3';
-import { T, flowT } from './moves.js?v=h3';
-import { ac } from './stage.js?v=h3';
-import { dbg } from './hud.js?v=h3';
-import { F, G, canAct } from './combat.js?v=h3';
-import { P, cock } from './anim.js?v=h3';
-import { last } from './main.js?v=h3';
+import { $, clamp, lerp } from './util.js?v=h4';
+import { T, flowT } from './moves.js?v=h4';
+import { ac } from './stage.js?v=h4';
+import { dbg } from './hud.js?v=h4';
+import { F, G, canAct } from './combat.js?v=h4';
+import { P, cock } from './anim.js?v=h4';
+import { last } from './main.js?v=h4';
 
 // ---------------- input ----------------
 // Four swipe pads (Jessie's layout): two upper PUNCH pads, two lower KICK pads.
@@ -185,19 +185,21 @@ function drawPads(w, h) {
   for (const { pad, side, x0, x1, y0, y1 } of padRects(w, h)) {
     let pressed = false; for (const p of ptrs.values()) if (p.pad === pad && p.side === side && !p.fired) pressed = true;
     const flash = lastFire && lastFire.side === side && ((pad === 'kick') === lastFire.k.startsWith('k')) ? Math.max(0, 1 - (now - lastFire.t) / 300) : 0;
-    const a = 0.05 + pulse * 0.08 + (pressed ? 0.07 : 0) + flash * 0.12;
-    const rgb = pad === 'punch' ? '255,225,190' : '140,215,255';
-    tctx.fillStyle = `rgba(${rgb},${a})`; tctx.strokeStyle = `rgba(${rgb},${0.16 + pulse * 0.2 + (pressed ? 0.2 : 0) + flash * 0.3})`; tctx.lineWidth = 1.2;
-    tctx.beginPath(); tctx.roundRect(x0, y0, x1 - x0, y1 - y0, 14); tctx.fill(); tctx.stroke();
+    const a = 0.1 + pulse * 0.08 + (pressed ? 0.1 : 0) + flash * 0.15;
+    const rgb = pad === 'punch' ? '255,190,90' : '120,215,255'; // punch strips glow warm, kick strips cool, both clearly visible
+    const gr = tctx.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, `rgba(${rgb},${a * 1.6})`); gr.addColorStop(1, `rgba(${rgb},${a * 0.6})`);
+    tctx.fillStyle = gr; tctx.strokeStyle = `rgba(${rgb},${0.6 + pulse * 0.2 + (pressed ? 0.3 : 0) + flash * 0.3})`; tctx.lineWidth = 2.5;
+    tctx.shadowColor = `rgba(${rgb},0.8)`; tctx.shadowBlur = 10;
+    tctx.beginPath(); tctx.roundRect(x0, y0, x1 - x0, y1 - y0, 14); tctx.fill(); tctx.stroke(); tctx.shadowBlur = 0;
     // small direction ticks (6 used directions), no text
     const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rr = Math.min(x1 - x0, y1 - y0) * 0.36;
     const used = pad === 'punch' ? ['up-in', 'in', 'down-in', 'up-out', 'out', 'down-out'] : ['up-in', 'in', 'up-out', 'out', 'down-out'];
-    tctx.strokeStyle = `rgba(${rgb},${0.28 + pulse * 0.3})`; tctx.lineWidth = 2;
+    tctx.strokeStyle = `rgba(${rgb},${0.55 + pulse * 0.3})`; tctx.lineWidth = 2;
     for (const dname of used) {
       const ang = DIRS.indexOf(dname) * 45 * Math.PI / 180, ux = Math.cos(ang) * (side ? -1 : 1), uy = -Math.sin(ang);
       tctx.beginPath(); tctx.moveTo(cx + ux * rr * 0.78, cy + uy * rr * 0.78); tctx.lineTo(cx + ux * rr, cy + uy * rr); tctx.stroke();
     }
-    tctx.fillStyle = `rgba(${rgb},${0.25 + pulse * 0.3})`; tctx.beginPath(); tctx.arc(cx, cy, 2.5, 0, 7); tctx.fill();
+    tctx.fillStyle = `rgba(${rgb},${0.6 + pulse * 0.3})`; tctx.beginPath(); tctx.arc(cx, cy, 3, 0, 7); tctx.fill();
   }
   // STUN indicator: while YOU are in hitstun/stagger/blockstun the pads fill red and the screen edges glow red
   const me0 = F[0], stun = me0.state === 'hit' ? 1 - me0.st / Math.max(1, me0.hs) : me0.state === 'stagger' ? 1 - me0.st / 16 : me0.state === 'block' && me0.st < 0 ? -me0.st / 8 : 0;
