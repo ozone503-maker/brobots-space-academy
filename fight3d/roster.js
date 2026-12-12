@@ -5,8 +5,8 @@ import { qs } from './util.js?v=h3';
 const RIG = 'fighter-art/rig/';
 const DEFAULT = 'gavin';
 // existing ?cpu= ids that point at a specific folder (old cut-outs, Gavin's drawn frames)
-const DIR = { gavin: 'gavin', jeff: 'jeff_frames', jeffrig: 'jeff', ozone: 'ozone_frames', ozonerig: 'ozone', ryan: 'ryan_frames', ryanrig: 'ryan', gavin2: 'gavin_frames', rich: 'rich_frames', erv: 'erv_frames', buffbro: 'buffbro_frames' };
-const NAMES = { gavin: 'GAVIN DAWSON', ipo: 'IPO', tank: 'TANK', ozone: 'OZONE', ryan: 'RYAN', jeff: 'JEFF', jeffrig: 'JEFF', ozonerig: 'OZONE', ryanrig: 'RYAN', gavin2: 'GAVIN DAWSON', rich: 'RICH', erv: 'ERV', buffbro: 'BUFF BRO BOT' };
+const DIR = { gavin: 'gavin', jeff: 'jeff_frames', jeffrig: 'jeff', ozone: 'ozone_frames', ozonerig: 'ozone', ryan: 'ryan_frames', ryanrig: 'ryan', gavin2: 'gavin_frames', rich: 'rich_frames', erv: 'erv_frames', buffbro: 'buffbro_frames', ipo: 'ipo_frames', iporig: 'ipo', tank: 'tank_frames', tankrig: 'tank' };
+const NAMES = { gavin: 'GAVIN DAWSON', ipo: 'IPO', tank: 'TANK', ozone: 'OZONE', ryan: 'RYAN', jeff: 'JEFF', jeffrig: 'JEFF', ozonerig: 'OZONE', ryanrig: 'RYAN', gavin2: 'GAVIN DAWSON', rich: 'RICH', erv: 'ERV', buffbro: 'BUFF BRO BOT', iporig: 'IPO', tankrig: 'TANK', jay: 'JAY', monkey: 'MONKEY JOCKEY', nonna: 'NONNA', shockbot: 'SHOCKBOT' };
 
 const clean = s => String(s || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
 const START = clean(qs.get('cpu')) || DEFAULT;

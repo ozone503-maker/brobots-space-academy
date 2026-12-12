@@ -32,6 +32,18 @@
    "thumb": "thumb.webp"
   },
   {
+   "dir": "ipo_frames",
+   "fighter": "ipo",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "jay_frames",
+   "fighter": "jay",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
    "dir": "jeff",
    "fighter": "jeff",
    "mode": "rig",
@@ -40,6 +52,18 @@
   {
    "dir": "jeff_frames",
    "fighter": "jeff",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "monkey_frames",
+   "fighter": "monkey",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
+   "dir": "nonna_frames",
+   "fighter": "nonna",
    "mode": "frames",
    "thumb": "stance.webp"
   },
@@ -74,10 +98,22 @@
    "thumb": "stance.webp"
   },
   {
+   "dir": "shockbot_frames",
+   "fighter": "shockbot",
+   "mode": "frames",
+   "thumb": "stance.webp"
+  },
+  {
    "dir": "tank",
    "fighter": "tank",
    "mode": "rig",
    "thumb": "thumb.webp"
+  },
+  {
+   "dir": "tank_frames",
+   "fighter": "tank",
+   "mode": "frames",
+   "thumb": "stance.webp"
   }
  ]
 }

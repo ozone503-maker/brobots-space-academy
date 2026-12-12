@@ -46,7 +46,8 @@ if __name__ == '__main__':
     d, fighter = sys.argv[1], sys.argv[2]
     p = os.path.join(d, 'skin.json'); j = json.load(open(p))
     have = set(j['frames'])
-    j.update({'fighter': fighter, 'mode': 'frames', 'artSize': [534, 1265], 'groundY': 1231, 'scale': 1.0, 'store': 0.62})
+    scale = float(sys.argv[sys.argv.index('--scale') + 1]) if '--scale' in sys.argv else 1.0  # Tank 1.17 (7 ft)
+    j.update({'fighter': fighter, 'mode': 'frames', 'artSize': [534, 1265], 'groundY': 1231, 'scale': scale, 'store': 0.62})
     j['about'] = (f'{fighter} drawn pose frames from Muse (sheets/{fighter}-frames in brobots-fighter), cut by tools/cut_muse_frames.py: '
                   'chroma keyed, scaled per frame by head size to 6 ft at the skull, feet on the ground line. '
                   'Clips map to [frame, start sec, opts]; right-side punches and the front kick use their own _r frames.') if fighter != 'jeff' else j.get('about', '')

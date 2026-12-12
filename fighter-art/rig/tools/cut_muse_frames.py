@@ -29,8 +29,15 @@ CFG = {
     'ryan': {'hat': 10}, 'ozone': {'hat': 52},
     'rich': {'hat': 12, 'prerot': {'down': 90}, 'noface': ('down',)},   # down is shot from above: turn it so he lies head-left
     'erv': {'hat': 0, 'noface': ('down',), 'kfix': {'hit': 1.17}},  # shirt faces the camera in hit, reads ~17% big
-    'buffbro': {'hat': 0}, 'gavin': {'hat': 30, 'spill': 'edge', 'noface': ('down',)},
+    'buffbro': {'hat': 0}, 'gavin': {'hat': 30, 'spill': 'edge', 'noface': ('down',), 'down_len': True},
     'jeff': {'hat': 0},
+    # round 2 (hat = px of hat/hair above the skull in stance.png, estimated by eye)
+    'ipo': {'hat': 30, 'noface': ('down',), 'down_len': True},
+    'tank': {'hat': 45, 'noface': ('down',), 'down_len': True},
+    'jay': {'hat': 5, 'noface': ('down',), 'down_len': True},
+    'monkey': {'hat': 0, 'noface': ('down', 'hook_r', 'hit')},
+    'nonna': {'hat': 35, 'noface': ('down',), 'down_len': True},
+    'shockbot': {'hat': 40, 'noface': ('down',), 'down_len': True, 'kfix': {'midfall': 1.4}},  # midfall has no face: sized by silhouette height (0.84 of stance)
 }
 
 def key(a, spill='all'):
@@ -122,15 +129,45 @@ def shirt_size(a, al):
     i = 1 + int(np.argmax(st[1:, 4]))
     return (1.0, float(np.sqrt(st[i, 4])), float(cen[i][0]), float(st[i, 1]), 0)
 
+def eyes_size(a, al):
+    """Tank: the two glowing yellow eyes. size = distance between them, center = midpoint."""
+    hsv = cv2.cvtColor(a, cv2.COLOR_RGB2HSV)
+    m = ((hsv[..., 0] > 18) & (hsv[..., 0] < 36) & (hsv[..., 1] > 140) & (hsv[..., 2] > 190) & al).astype(np.uint8)
+    n, lab, st, cen = cv2.connectedComponentsWithStats(m, 8)
+    blobs = sorted([i for i in range(1, n) if st[i, 4] >= 40], key=lambda i: -st[i, 4])[:4]
+    best = None
+    for x in blobs:
+        for y in blobs:
+            if x >= y: continue
+            d = np.hypot(*(cen[x] - cen[y])); dy = abs(cen[x][1] - cen[y][1])
+            r = st[x, 4] / st[y, 4]
+            if 25 < d < 140 and dy < 0.35 * d and 0.4 < r < 2.5:
+                sc = st[x, 4] + st[y, 4]
+                if best is None or sc > best[0]: best = (sc, d, (cen[x] + cen[y]) / 2)
+    if best is None: return None
+    return (1.0, float(best[1]), float(best[2][0]), float(best[2][1]), 0)
+
+def core_size(a, al):
+    """Nonna: the glowing red chest core, sqrt(area); center = blob center (y = blob top)."""
+    hsv = cv2.cvtColor(a, cv2.COLOR_RGB2HSV)
+    m = (((hsv[..., 0] < 8) | (hsv[..., 0] > 170)) & (hsv[..., 1] > 150) & (hsv[..., 2] > 130) & al).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    n, lab, st, cen = cv2.connectedComponentsWithStats(m, 8)
+    if n < 2: return None
+    i = 1 + int(np.argmax(st[1:, 4]))
+    if st[i, 4] < 1500: return None
+    return (1.0, float(np.sqrt(st[i, 4])), float(cen[i][0]), float(st[i, 1]), 0)
+
+MEASURE = {'erv': shirt_size, 'tank': eyes_size, 'nonna': core_size}
 def measure(name_f, a, al):
-    return shirt_size(a, al) if name_f == 'erv' else face_size(a)
+    return MEASURE.get(name_f, lambda a, al: face_size(a))(a, al)
 
 # head-to-ground height vs stance, allowed range per pose (face size is noisy when a fist covers
 # the face or the head turns; the face center is reliable, so the height is clamped to what the pose allows)
 RANGE = {'walk': (.95, 1.04), 'walk2': (.95, 1.04), 'jab': (.93, 1.04), 'jab_r': (.93, 1.04), 'hook': (.92, 1.04),
          'hook_r': (.92, 1.04), 'upper': (.85, 1.03), 'upper_r': (.85, 1.03), 'chamber': (.97, 1.08), 'kick': (.97, 1.08),
          'kick_r': (.97, 1.08), 'rchamber': (.97, 1.08), 'rkick': (.85, 1.05), 'block': (.93, 1.03), 'dodge': (.80, 1.0),
-         'hit': (.85, 1.03)}
+         'hit': (.85, 1.03), 'midfall': (.50, .95), 'getup': (.45, .85)}
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('name'); ap.add_argument('src'); ap.add_argument('out')
@@ -173,6 +210,8 @@ def main():
     for name, f in F.items():
         k, note = K_[name]
         if k is None: k, note = kmed, f'no head: median standing scale {kmed:.3f}'
+        if name == 'down' and cfg.get('down_len'):  # lying body length = standing height (6 ft = ART_H art px)
+            k = (f['xs'].max() - f['xs'].min()) * s_stance / ART_H; note = f'lying length -> {ART_H:.0f} art px'
         k *= cfg.get('kfix', {}).get(name, 1.0)
         rgba, ys, xs, r = f['rgba'], f['ys'], f['xs'], f['res']
         s_art = s_stance / k
