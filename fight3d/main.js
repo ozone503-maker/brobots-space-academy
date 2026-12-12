@@ -10,6 +10,8 @@ import { F, G, canAct, resetPositions, separate, stepFighter, startMove, knockdo
 import { think } from './cpu.js?v=h3';
 import { applyPose, curPose, updateVisuals } from './anim.js?v=h3';
 import { PI, drawTrails, readPlayer } from './input.js?v=h3';
+import { setFighter } from './rig2d.js?v=h3';
+import { START, resolve, tiles } from './roster.js?v=h3';
 const CAP = qs.has('cap'); // capture mode: no rAF loop, the page calls window.capStep(ms) per video frame
 const SCRIPT = qs.has('script'); // scripted capture: window.__force drives moves; AI is muted while a script is active
 let scriptHold = null; // { who, kind, framesLeft, mx, mz }
@@ -54,8 +56,44 @@ function afterRound() {
   } else { G.round++; startRound(); }
 }
 document.querySelectorAll('.diff button').forEach(b => b.onclick = () => { document.querySelectorAll('.diff button').forEach(x => x.classList.remove('on')); b.classList.add('on'); G.diff = b.dataset.d; });
-$('go').onclick = () => { ac(); startMatch(); };
+// ---------------- opponent select (title screen) ----------------
+// Tiles come from the fighter folders (roster.js). Tapping one loads that fighter into the ring behind the menu
+// and sets ?cpu= in the address bar, so the link you share opens on the same fighter.
+let pick = { id: START, dir: null, name: F[1].name }, picking = null;
+function markPick() {
+  $('pickName').textContent = pick.name;
+  document.querySelectorAll('#roster .tile').forEach(b => {
+    const on = pick.dir ? b.dataset.dir === pick.dir : b.dataset.id === pick.id;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+  });
+}
+function choose(t) {
+  if (t.id === pick.id) return;
+  pick = { id: t.id, dir: t.dir, name: t.name }; F[1].name = t.name; markPick();
+  picking = setFighter(t.id).catch(e => console.error('fighter load failed', e));
+  try { const u = new URL(location.href); u.searchParams.set('cpu', t.id); history.replaceState(null, '', u); } catch (e) { }
+}
+resolve(START).then(w => { if (pick.id === START) { pick.dir = w.dir; pick.name = w.name; F[1].name = w.name; markPick(); } });
+tiles().then(list => {
+  const box = $('roster'); box.textContent = '';
+  for (const t of list) {
+    const b = document.createElement('button'); b.className = 'tile'; b.type = 'button'; b.dataset.id = t.id; b.dataset.dir = t.dir;
+    b.setAttribute('role', 'option'); b.setAttribute('aria-label', t.name);
+    if (t.thumb) { const im = new Image(); im.src = t.thumb; im.alt = ''; im.draggable = false; b.append(im); }
+    const s = document.createElement('span'); s.textContent = t.name; b.append(s);
+    b.onclick = () => choose(t); box.append(b);
+  }
+  markPick();
+  const on = box.querySelector('.tile.on'); if (on) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+});
+$('roster').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('roster').scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+markPick();
+
+$('go').onclick = async () => { ac(); if (picking) await picking; startMatch(); };
 $('again').onclick = () => { startMatch(); };
+$('newOpp').onclick = () => { // back to the select screen
+  G.mode = 'title'; resetPositions(); $('end').classList.add('hide'); $('hud').classList.add('hide'); $('banner').classList.remove('show'); $('title').classList.remove('hide');
+};
 
 function tick() { // one 60Hz logic frame
   G.frames++;
