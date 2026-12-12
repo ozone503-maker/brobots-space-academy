@@ -7,11 +7,11 @@ import { FLOOR, scene } from './stage.js?v=h3';
 import { loadRig, channels, blend, draw, mul, T, S } from '../fighter-art/rig/rig.js?v=h5';
 
 const ON = qs.get('rig') !== '0';
-const CPU = (qs.get('cpu') || 'gavin').toLowerCase(); // gavin (default, cut-out) | ipo | tank (cut-out) | jeff, ozone, ryan, rich, erv, buffbro, gavin2 (drawn frames) | jeffrig, ozonerig, ryanrig (old cut-outs)
-const FIGHTERS = new Set(['gavin', 'ipo', 'tank', 'ozone', 'ryan', 'jeff', 'jeffrig', 'ozonerig', 'ryanrig', 'gavin2', 'rich', 'erv', 'buffbro']);
+const CPU = (qs.get('cpu') || 'gavin').toLowerCase(); // gavin (default, cut-out) | jeff, ozone, ryan, rich, erv, buffbro, gavin2, ipo, tank, jay, monkey, nonna, shockbot (drawn frames) | jeffrig, ozonerig, ryanrig, iporig, tankrig (old cut-outs)
+const FIGHTERS = new Set(['gavin', 'ipo', 'tank', 'ozone', 'ryan', 'jeff', 'jeffrig', 'ozonerig', 'ryanrig', 'gavin2', 'rich', 'erv', 'buffbro', 'iporig', 'tankrig', 'jay', 'monkey', 'nonna', 'shockbot']);
 const FIGHTER = FIGHTERS.has(CPU) ? CPU : 'gavin';
-const SKIN_DIR = ({ jeff: 'jeff_frames', jeffrig: 'jeff', ozone: 'ozone_frames', ozonerig: 'ozone', ryan: 'ryan_frames', ryanrig: 'ryan', gavin2: 'gavin_frames', rich: 'rich_frames', erv: 'erv_frames', buffbro: 'buffbro_frames' })[FIGHTER] || FIGHTER;
-const FRAME_SKINS = new Set(['jeff_frames', 'ozone_frames', 'ryan_frames', 'gavin_frames', 'rich_frames', 'erv_frames', 'buffbro_frames']); // skin.json mode "frames": one drawn photo per pose, no bones
+const SKIN_DIR = ({ jeff: 'jeff_frames', jeffrig: 'jeff', ozone: 'ozone_frames', ozonerig: 'ozone', ryan: 'ryan_frames', ryanrig: 'ryan', gavin2: 'gavin_frames', rich: 'rich_frames', erv: 'erv_frames', buffbro: 'buffbro_frames', ipo: 'ipo_frames', iporig: 'ipo', tank: 'tank_frames', tankrig: 'tank', jay: 'jay_frames', monkey: 'monkey_frames', nonna: 'nonna_frames', shockbot: 'shockbot_frames' })[FIGHTER] || FIGHTER;
+const FRAME_SKINS = new Set(['jeff_frames', 'ozone_frames', 'ryan_frames', 'gavin_frames', 'rich_frames', 'erv_frames', 'buffbro_frames', 'ipo_frames', 'tank_frames', 'jay_frames', 'monkey_frames', 'nonna_frames', 'shockbot_frames']);
 const HUMAN_M = 1.83; // skeleton bone height; skin.scale may shrink a fighter
 const SKULL_TO_FEET_PX = 1209;
 const AX0 = -330, AX1 = 864, AY0 = -150, AY1 = 1265, K = 0.62;

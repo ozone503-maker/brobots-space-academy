@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { $, clamp, lerp, qs, rnd } from './util.js?v=h3';
 import { FLOW, LIGHT, MOVES, T } from './moves.js?v=h3';
-const CPU_NAME = ({ gavin: 'GAVIN DAWSON', ipo: 'IPO', tank: 'TANK', ozone: 'OZONE', ryan: 'RYAN', jeff: 'JEFF', jeffrig: 'JEFF', ozonerig: 'OZONE', ryanrig: 'RYAN', gavin2: 'GAVIN DAWSON', rich: 'RICH', erv: 'ERV', buffbro: 'BUFF BRO BOT' })[(qs.get('cpu') || 'gavin').toLowerCase()] || 'GAVIN DAWSON';
+const CPU_NAME = ({ gavin: 'GAVIN DAWSON', ipo: 'IPO', tank: 'TANK', ozone: 'OZONE', ryan: 'RYAN', jeff: 'JEFF', jeffrig: 'JEFF', ozonerig: 'OZONE', ryanrig: 'RYAN', gavin2: 'GAVIN DAWSON', rich: 'RICH', erv: 'ERV', buffbro: 'BUFF BRO BOT', iporig: 'IPO', tankrig: 'TANK', jay: 'JAY', monkey: 'MONKEY JOCKEY', nonna: 'NONNA', shockbot: 'SHOCKBOT' })[(qs.get('cpu') || 'gavin').toLowerCase()] || 'GAVIN DAWSON';
 import { FLOOR, sfx } from './stage.js?v=h3';
 import { dbg, showBanner } from './hud.js?v=h3';
 import { spark } from './anim.js?v=h3';
