@@ -38,9 +38,16 @@ CFG = {
     'monkey': {'hat': 0, 'noface': ('down', 'hook_r', 'hit')},
     'nonna': {'hat': 35, 'noface': ('down',), 'down_len': True},
     # round 3 (Dec 12, cut with --sil: no face model in that environment)
-    # their down is shot from the feet (soles to camera), so it is sized by height share, not body length; Maxwell lies sideways
-    '4waze': {'hat': 0}, 'dia': {'hat': 0}, 'dirtyblakk': {'hat': 0}, 'mantis': {'hat': 0},
-    'maxwell': {'hat': 30, 'down_len': True}, 'pilot': {'hat': 0}, 'vidu': {'hat': 0},
+    # their down is shot from the feet end, looking down the body: turn it so they lie head-left like Maxwell.
+    # kfix: per-frame head size against the stance head (tools/check_head_scale.py), applied where
+    # the match is confident (score >= 0.75) and the frame was off by 6% or more
+    '4waze': {'hat': 0, 'prerot': {'down': 90}, 'taper': {'down': .6}, 'down_len': True, 'kfix': {'getup': .92}},
+    'dia': {'hat': 0, 'prerot': {'down': 90}, 'taper': {'down': .6}, 'down_len': True, 'kfix': {'getup': 1.08, 'upper_r': 1.10}},
+    'dirtyblakk': {'hat': 0, 'prerot': {'down': 90}, 'taper': {'down': .6}, 'down_len': True, 'kfix': {'jab': 1.14, 'upper': .94}},
+    'mantis': {'hat': 0, 'prerot': {'down': 90}, 'taper': {'down': .6}, 'down_len': True},
+    'maxwell': {'hat': 30, 'down_len': True, 'kfix': {'jab': 1.16, 'hook': 1.08, 'upper': 1.14, 'jab_r': 1.18, 'upper_r': 1.14}},
+    'pilot': {'hat': 0, 'prerot': {'down': 90}, 'taper': {'down': .6}, 'down_len': True, 'kfix': {'hook': .94, 'upper': .84, 'getup': .92}},
+    'vidu': {'hat': 0, 'prerot': {'down': 90}, 'taper': {'down': .6}, 'down_len': True, 'kfix': {'chamber': .92, 'getup': .92, 'upper_r': 1.12}},
     'shockbot': {'hat': 40, 'noface': ('down',), 'down_len': True, 'kfix': {'midfall': 1.4}},  # midfall has no face: sized by silhouette height (0.84 of stance)
 }
 
@@ -173,15 +180,21 @@ RANGE = {'walk': (.95, 1.04), 'walk2': (.95, 1.04), 'jab': (.93, 1.04), 'jab_r':
          'kick_r': (.97, 1.08), 'rchamber': (.97, 1.08), 'rkick': (.85, 1.05), 'block': (.93, 1.03), 'dodge': (.80, 1.0),
          'hit': (.85, 1.03), 'midfall': (.50, .95), 'getup': (.45, .85)}
 
-# --sil (no face model at hand): each pose's silhouette height as a share of stance, the median over the
-# frames fighters cut with faces (ay / stance ay). Down is sized by body length (down_len) instead.
-SIL = {'walk': .994, 'walk2': .999, 'jab': .984, 'hook': .966, 'upper': .915, 'chamber': 1.027, 'kick': 1.024,
-       'rchamber': 1.051, 'rkick': 1.045, 'block': 1.025, 'dodge': .863, 'hit': .95, 'midfall': .801, 'getup': .673,
-       'jab_r': .953, 'hook_r': .962, 'upper_r': .922, 'kick_r': 1.017, 'down': .312}
+# --sil (no face model at hand): scale each pose from its silhouette against stance, the geometric mean of
+# two guesses: height share (SIL) and area share (AREA, area grows with k^2). Both are medians over the 12
+# frames fighters cut with faces whose source frames are in brobots-fighter (Dec 12). Typical error vs the
+# face cut: ~2% standing poses, ~5% dodge/hit, ~7% midfall/getup. Down is sized by body length (down_len).
+SIL = {'walk': .99, 'walk2': 1.006, 'jab': .983, 'hook': .962, 'upper': .911, 'chamber': 1.012, 'kick': 1.027,
+       'rchamber': 1.051, 'rkick': 1.046, 'block': 1.033, 'dodge': .885, 'hit': .922, 'midfall': .813, 'getup': .677,
+       'jab_r': .953, 'hook_r': .964, 'upper_r': .933, 'kick_r': 1.015, 'down': .312}
+AREA = {'walk': .955, 'walk2': .967, 'jab': .999, 'hook': 1.062, 'upper': 1.043, 'chamber': .905, 'kick': 1.009,
+        'rchamber': 1.018, 'rkick': 1.073, 'block': 1.064, 'dodge': 1.048, 'hit': .979, 'midfall': .867, 'getup': .787,
+        'jab_r': .976, 'hook_r': 1.007, 'upper_r': 1.058, 'kick_r': .975}
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('name'); ap.add_argument('src'); ap.add_argument('out')
     ap.add_argument('--only', default=''); ap.add_argument('--debug', default=''); ap.add_argument('--sil', action='store_true')
+    ap.add_argument('--min', type=float, default=MIN_SCORE)
     A = ap.parse_args()
     cfg = CFG.get(A.name, {'hat': 0})
     os.makedirs(A.out, exist_ok=True)
@@ -194,19 +207,29 @@ def main():
         a = np.array(Image.open(p).convert('RGB'))
         rot = cfg.get('prerot', {}).get(name, 0)
         if rot: a = np.ascontiguousarray(np.rot90(a, rot // 90))
+        tap = cfg.get('taper', {}).get(name)
+        if tap:  # shot looking down the body from the feet: shrink the near (right, feet) end so the boots aren't giant
+            g = a.astype(int); m = (g[..., 1] - np.maximum(g[..., 0], g[..., 2])) < 60
+            ys_, xs_ = np.nonzero(m); x0, x1, y0, y1 = xs_.min(), xs_.max(), ys_.min(), ys_.max(); cy = (y0 + y1) / 2
+            src = np.float32([[x0, y0], [x1, y0], [x1, y1], [x0, y1]])
+            dst = np.float32([[x0, y0], [x1, cy - (cy - y0) * tap], [x1, cy + (y1 - cy) * tap], [x0, y1]])
+            a = cv2.warpPerspective(a, cv2.getPerspectiveTransform(src, dst), (a.shape[1], a.shape[0]), flags=cv2.INTER_AREA, borderValue=(0, 255, 0))
         rgba = key(a, cfg.get('spill', 'all'))
         al = rgba[..., 3] > 128
         ys, xs = np.nonzero(al)
         res = None if A.sil else measure(A.name, a, al)
-        if res and (res[0] < MIN_SCORE or name in cfg.get('noface', ())): res = None
+        if res and (res[0] < A.min or name in cfg.get('noface', ())): res = None
         F[name] = dict(rgba=rgba, ys=ys, xs=xs, res=res, gy=ys.max())
     st = F['stance']; ref = st['res']
     s_stance = STANCE_FRAC * ART_H / (st['gy'] - st['ys'].min() - cfg['hat'])
     K_ = {}
     if A.sil:
-        sh = st['gy'] - st['ys'].min()
+        sh, sa = st['gy'] - st['ys'].min(), len(st['ys'])
         for name, f in F.items():
-            K_[name] = ((f['gy'] - f['ys'].min()) / (SIL.get(name, 1.0) * sh), 'silhouette')
+            kh = (f['gy'] - f['ys'].min()) / (SIL.get(name, 1.0) * sh)
+            if name in AREA:
+                ka = np.sqrt(len(f['ys']) / (AREA[name] * sa)); K_[name] = (np.sqrt(kh * ka), f'height {kh:.3f} area {ka:.3f}')
+            else: K_[name] = (kh, 'silhouette height')
         F_iter = []
     else:
         h0 = (st['gy'] - ref[3]) * s_stance
