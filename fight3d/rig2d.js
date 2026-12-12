@@ -71,6 +71,7 @@ function drawFrame(e, breathe) {
 let loadN = 0;
 // load a fighter skin and put it on the card; the old one stays up until the new one is ready
 async function setFighter(id) {
+  if (!ON) return resolve(id); // ?rig=0: the 3D mesh stays, only the name changes
   const n = ++loadN, who = await resolve(id);
   const skin = await fetch('fighter-art/rig/' + who.dir + '/skin.json').then(r => r.json());
   const r = await (skin.mode === 'frames' ? loadFrames : loadRig)('fighter-art/rig/', who.dir);
