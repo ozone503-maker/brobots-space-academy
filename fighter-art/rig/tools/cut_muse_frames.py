@@ -32,7 +32,8 @@ CFG = {
     'buffbro': {'hat': 0}, 'gavin': {'hat': 30, 'spill': 'edge', 'noface': ('down',), 'down_len': True},
     'jeff': {'hat': 0},
     # round 2 (hat = px of hat/hair above the skull in stance.png, estimated by eye)
-    'ipo': {'hat': 30, 'noface': ('down',), 'down_len': True},
+    'ipo': {'hat': 30, 'noface': ('down',), 'down_len': True,   # Dec 12: walk/jab/uppercuts/getup recut with --sil, head-matched
+            'silfix': {'walk': 1.14, 'walk2': 1.12, 'jab': 1.16, 'upper': 1.14, 'upper_r': 1.14}},
     'tank': {'hat': 45, 'noface': ('down',), 'down_len': True},
     'jay': {'hat': 5, 'noface': ('down',), 'down_len': True},
     'monkey': {'hat': 0, 'noface': ('down', 'hook_r', 'hit')},
@@ -254,6 +255,7 @@ def main():
         if name == 'down' and cfg.get('down_len'):  # lying body length = standing height (6 ft = ART_H art px)
             k = (f['xs'].max() - f['xs'].min()) * s_stance / ART_H; note = f'lying length -> {ART_H:.0f} art px'
         k *= cfg.get('kfix', {}).get(name, 1.0)
+        if A.sil: k *= cfg.get('silfix', {}).get(name, 1.0)  # head-matched fixes for frames recut with --sil
         rgba, ys, xs, r = f['rgba'], f['ys'], f['xs'], f['res']
         s_art = s_stance / k
         anc_y = f['gy']
