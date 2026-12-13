@@ -1,6 +1,11 @@
 {
   "redirects": [
     {
+      "source": "/store",
+      "destination": "/store/",
+      "permanent": false
+    },
+    {
       "source": "/fighter.html",
       "destination": "/",
       "permanent": true
@@ -389,6 +394,10 @@
   "rewrites": [
     {
       "source": "/store",
+      "destination": "https://fruity-puppy-store.vercel.app/?brand=brobots"
+    },
+    {
+      "source": "/store/",
       "destination": "https://fruity-puppy-store.vercel.app/?brand=brobots"
     },
     {
