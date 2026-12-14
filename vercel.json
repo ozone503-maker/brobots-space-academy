@@ -399,11 +399,19 @@
   "rewrites": [
     {
       "source": "/store",
-      "destination": "https://fruity-puppy-store.vercel.app/?brand=brobots"
+      "destination": "https://fruity-puppy-store.vercel.app/brobots/index.html?brand=brobots"
     },
     {
       "source": "/store/",
-      "destination": "https://fruity-puppy-store.vercel.app/?brand=brobots"
+      "destination": "https://fruity-puppy-store.vercel.app/brobots/index.html?brand=brobots"
+    },
+    {
+      "source": "/store/cart",
+      "destination": "https://fruity-puppy-store.vercel.app/brobots/cart/index.html?brand=brobots"
+    },
+    {
+      "source": "/store/confirmation",
+      "destination": "https://fruity-puppy-store.vercel.app/brobots/confirmation/index.html?brand=brobots"
     },
     {
       "source": "/store/:path*",
