@@ -6,6 +6,11 @@
       "permanent": false
     },
     {
+      "source": "/store/cart/",
+      "destination": "/store/cart",
+      "permanent": false
+    },
+    {
       "source": "/fighter.html",
       "destination": "/",
       "permanent": true
