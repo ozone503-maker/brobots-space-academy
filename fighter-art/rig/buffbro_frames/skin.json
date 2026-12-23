@@ -1,0 +1,438 @@
+{
+ "fighter": "buffbro",
+ "mode": "frames",
+ "about": "buffbro drawn pose frames from Muse (sheets/buffbro-frames in brobots-fighter), cut by tools/cut_muse_frames.py: chroma keyed, scaled per frame by head size to 6 ft at the skull, feet on the ground line. Clips map to [frame, start sec, opts]; right-side punches and the front kick use their own _r frames.",
+ "artSize": [
+  534,
+  1265
+ ],
+ "groundY": 1231,
+ "scale": 1.0,
+ "store": 0.62,
+ "frames": {
+  "stance": {
+   "src": "stance.webp",
+   "w": 435,
+   "h": 725,
+   "ax": 209.2,
+   "ay": 721.8
+  },
+  "walk": {
+   "src": "walk.webp",
+   "w": 403,
+   "h": 747,
+   "ax": 196.0,
+   "ay": 744.1
+  },
+  "walk2": {
+   "src": "walk2.webp",
+   "w": 377,
+   "h": 745,
+   "ax": 189.4,
+   "ay": 742.1
+  },
+  "jab": {
+   "src": "jab.webp",
+   "w": 580,
+   "h": 718,
+   "ax": 214.2,
+   "ay": 715.4
+  },
+  "hook": {
+   "src": "hook.webp",
+   "w": 567,
+   "h": 756,
+   "ax": 358.3,
+   "ay": 753.1
+  },
+  "upper": {
+   "src": "upper.webp",
+   "w": 558,
+   "h": 832,
+   "ax": 264.6,
+   "ay": 829.3
+  },
+  "chamber": {
+   "src": "chamber.webp",
+   "w": 411,
+   "h": 766,
+   "ax": 197.1,
+   "ay": 762.6
+  },
+  "kick": {
+   "src": "kick.webp",
+   "w": 544,
+   "h": 772,
+   "ax": 203.8,
+   "ay": 769.3
+  },
+  "rchamber": {
+   "src": "rchamber.webp",
+   "w": 483,
+   "h": 778,
+   "ax": 308.2,
+   "ay": 774.7
+  },
+  "rkick": {
+   "src": "rkick.webp",
+   "w": 721,
+   "h": 768,
+   "ax": 365.6,
+   "ay": 764.0
+  },
+  "block": {
+   "src": "block.webp",
+   "w": 419,
+   "h": 766,
+   "ax": 209.0,
+   "ay": 762.9
+  },
+  "dodge": {
+   "src": "dodge.webp",
+   "w": 624,
+   "h": 729,
+   "ax": 365.2,
+   "ay": 725.5
+  },
+  "hit": {
+   "src": "hit.webp",
+   "w": 625,
+   "h": 647,
+   "ax": 259.4,
+   "ay": 644.1
+  },
+  "midfall": {
+   "src": "midfall.webp",
+   "w": 764,
+   "h": 581,
+   "ax": 381.8,
+   "ay": 578.0
+  },
+  "down": {
+   "src": "down.webp",
+   "w": 881,
+   "h": 297,
+   "ax": 440.0,
+   "ay": 293.9
+  },
+  "getup": {
+   "src": "getup.webp",
+   "w": 420,
+   "h": 493,
+   "ax": 201.0,
+   "ay": 490.3
+  },
+  "jab_r": {
+   "src": "jab_r.webp",
+   "w": 540,
+   "h": 691,
+   "ax": 360.4,
+   "ay": 688.8
+  },
+  "hook_r": {
+   "src": "hook_r.webp",
+   "w": 551,
+   "h": 761,
+   "ax": 259.5,
+   "ay": 757.7
+  },
+  "upper_r": {
+   "src": "upper_r.webp",
+   "w": 446,
+   "h": 748,
+   "ax": 207.8,
+   "ay": 745.4
+  },
+  "kick_r": {
+   "src": "kick_r.webp",
+   "w": 589,
+   "h": 776,
+   "ax": 365.1,
+   "ay": 772.7
+  }
+ },
+ "clips": {
+  "idle": [
+   [
+    "stance",
+    0
+   ]
+  ],
+  "walk": [
+   [
+    "walk",
+    0
+   ],
+   [
+    "stance",
+    0.225
+   ],
+   [
+    "walk2",
+    0.45
+   ],
+   [
+    "stance",
+    0.675
+   ]
+  ],
+  "block": [
+   [
+    "block",
+    0
+   ]
+  ],
+  "hit": [
+   [
+    "hit",
+    0
+   ]
+  ],
+  "jab_L": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "jab",
+    0.07
+   ],
+   [
+    "stance",
+    0.42
+   ]
+  ],
+  "hook_L": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "hook",
+    0.14
+   ],
+   [
+    "stance",
+    0.6
+   ]
+  ],
+  "upper_L": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "upper",
+    0.16
+   ],
+   [
+    "stance",
+    0.66
+   ]
+  ],
+  "jab_R": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "jab_r",
+    0.07
+   ],
+   [
+    "stance",
+    0.42
+   ]
+  ],
+  "hook_R": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "hook_r",
+    0.14
+   ],
+   [
+    "stance",
+    0.6
+   ]
+  ],
+  "upper_R": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "upper_r",
+    0.16
+   ],
+   [
+    "stance",
+    0.66
+   ]
+  ],
+  "kick_front_L": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "chamber",
+    0.06
+   ],
+   [
+    "kick",
+    0.2
+   ],
+   [
+    "chamber",
+    0.5
+   ],
+   [
+    "stance",
+    0.68
+   ]
+  ],
+  "kick_front_R": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "chamber",
+    0.06,
+    {
+     "flip": true
+    }
+   ],
+   [
+    "kick_r",
+    0.2
+   ],
+   [
+    "chamber",
+    0.5,
+    {
+     "flip": true
+    }
+   ],
+   [
+    "stance",
+    0.68
+   ]
+  ],
+  "kick_round_R": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "rchamber",
+    0.08
+   ],
+   [
+    "rkick",
+    0.22
+   ],
+   [
+    "rchamber",
+    0.55
+   ],
+   [
+    "stance",
+    0.75
+   ]
+  ],
+  "kick_round_L": [
+   [
+    "stance",
+    0
+   ],
+   [
+    "rchamber",
+    0.08,
+    {
+     "flip": true
+    }
+   ],
+   [
+    "rkick",
+    0.22,
+    {
+     "flip": true
+    }
+   ],
+   [
+    "rchamber",
+    0.55,
+    {
+     "flip": true
+    }
+   ],
+   [
+    "stance",
+    0.75
+   ]
+  ],
+  "dodge_L": [
+   [
+    "dodge",
+    0
+   ],
+   [
+    "stance",
+    0.8
+   ]
+  ],
+  "dodge_R": [
+   [
+    "dodge",
+    0,
+    {
+     "flip": true
+    }
+   ],
+   [
+    "stance",
+    0.8
+   ]
+  ],
+  "fall": [
+   [
+    "hit",
+    0
+   ],
+   [
+    "midfall",
+    0.22
+   ],
+   [
+    "down",
+    0.46
+   ]
+  ],
+  "getup": [
+   [
+    "down",
+    0
+   ],
+   [
+    "midfall",
+    0.22
+   ],
+   [
+    "getup",
+    0.4
+   ],
+   [
+    "block",
+    0.66
+   ],
+   [
+    "stance",
+    0.86
+   ]
+  ]
+ }
+}
