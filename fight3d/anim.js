@@ -8,6 +8,7 @@ import { JOINTS, LEGP, LK, OJ, _fd, _fz, _v, fists, ghost, ghostArms, ghostLegs,
 import { F, G, dirTo } from './combat.js?v=h3';
 import { last } from './main.js?v=h3';
 import { RIG_ON, rigCard, updateRig } from './rig2d.js?v=h3';
+import { RIG3D_ON, updateRig3d } from './rig3d.js?v=h3';
 import { BG_ON, updateBackdrop } from './backdrop.js?v=h3';
 
 function pose(o, base) { const p = { y: 0, rx: 0 }; if (base) Object.assign(p, JSON.parse(JSON.stringify(base))); for (const j of JOINTS) if (!p[j]) p[j] = [0, 0, 0]; for (const k in o) p[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; return p; }
@@ -149,13 +150,14 @@ function updateVisuals(dt) {
   const down = me.state === 'down' || me.state === 'ko';
   camDrop = lerp(camDrop, down ? 1 : 0, 0.06); camRoll = lerp(camRoll, down ? 0.5 : (me.state === 'dodge' ? -me.dodgeDir * 0.12 * Math.sin(me.st / 18 * Math.PI) : 0), 0.15);
   const hitRecoil = me.state === 'hit' ? 0.12 * (1 - me.st / me.hs) : 0;
-  const camBack = RIG_ON ? Math.max(0.85, CAM_DIST_RIG - Math.hypot(ox - px, oz - pz)) : 0.85; // rig: camera held about 4.0 m from the opponent so a 1.83 m human spans about 662 px of the 1688 px tall phone frame (punch-out scale)
+  const camBack = (RIG_ON || RIG3D_ON) ? Math.max(0.85, CAM_DIST_RIG - Math.hypot(ox - px, oz - pz)) : 0.85; // rig: camera held about 4.0 m from the opponent so a 1.83 m human spans about 662 px of the 1688 px tall phone frame (punch-out scale)
   camPos.set(px - fx * (camBack + hitRecoil), FLOOR + 2.0 - camDrop * 1.4, pz - fz * (camBack + hitRecoil));
-  const headY = OJ.head.getWorldPosition(tmpV).y;
+  const r3HeadY = RIG3D_ON ? updateRig3d(op, curPose, bob, walkPh, walkAmp, animClock, ox, oz, px, pz) : null;
+  const headY = r3HeadY ?? OJ.head.getWorldPosition(tmpV).y;
   lookAt.set(ox, lerp(FLOOR + 1.42, headY - 0.15, 0.4) - camDrop * 0.8, oz);
   if (G.shake > 0.001) { camPos.x += (rnd() - .5) * G.shake * 0.5; camPos.y += (rnd() - .5) * G.shake * 0.5; lookAt.x += (rnd() - .5) * G.shake; lookAt.y += (rnd() - .5) * G.shake; G.shake *= 0.86; }
   camera.position.copy(camPos); camera.up.set(Math.sin(camRoll) * fz, Math.cos(camRoll), -Math.sin(camRoll) * fx); camera.lookAt(lookAt);
-  if (RIG_ON) { window.__cam = camera; OJ.root.visible = !rigCard.visible; ghost.visible = false; camera.updateMatrixWorld(); updateRig(op, camera, ox, oz, animClock, dt); } else { ghost.visible = true; } // 2D cut-out Gavin replaces the mesh once loaded
+  if (RIG3D_ON) { window.__cam = camera; OJ.root.visible = false; ghost.visible = false; camera.updateMatrixWorld(); } else if (RIG_ON) { window.__cam = camera; OJ.root.visible = !rigCard.visible; ghost.visible = false; camera.updateMatrixWorld(); updateRig(op, camera, ox, oz, animClock, dt); } else { ghost.visible = true; } // 2D cut-out Gavin replaces the mesh once loaded
   // fists
   const L = fists[0], R = fists[1];
   const t = animClock * 4;

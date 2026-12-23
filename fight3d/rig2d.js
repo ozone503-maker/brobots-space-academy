@@ -6,7 +6,7 @@ import { clamp, ease, qs } from './util.js?v=h3';
 import { FLOOR, scene } from './stage.js?v=h3';
 import { loadRig, channels, blend, draw, mul, T, S } from '../fighter-art/rig/rig.js?v=h5';
 
-const ON = qs.get('rig') !== '0';
+const ON = qs.get('rig') !== '0' && (qs.get('cpu') || 'gavin').toLowerCase() !== 'ryan3d';
 const CPU = (qs.get('cpu') || 'gavin').toLowerCase(); // gavin (default, cut-out) | jeff, ozone, ryan, rich, erv, buffbro, gavin2, ipo, tank, jay, monkey, nonna, shockbot (drawn frames) | jeffrig, ozonerig, ryanrig, iporig, tankrig (old cut-outs)
 const FIGHTERS = new Set(['gavin', 'ipo', 'tank', 'ozone', 'ryan', 'jeff', 'jeffrig', 'ozonerig', 'ryanrig', 'gavin2', 'rich', 'erv', 'buffbro', 'iporig', 'tankrig', 'jay', 'monkey', 'nonna', 'shockbot']);
 const FIGHTER = FIGHTERS.has(CPU) ? CPU : 'gavin';
